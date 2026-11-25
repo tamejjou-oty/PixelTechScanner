@@ -10,9 +10,15 @@ from PySide6.QtWidgets import (
     QDialog, QTextEdit
 )
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 
 from database.database_manager import db_manager
 from database.models import ReviewQueueItem
+from app.styles.icons import get_icon
+from app.styles.theme import (
+    COLOR_WARNING, COLOR_SUCCESS, COLOR_DANGER,
+    COLOR_TEXT_PRIMARY, COLOR_TEXT_MUTED
+)
 
 
 class ReviewQueuePage(QWidget):
@@ -42,12 +48,13 @@ class ReviewQueuePage(QWidget):
         # Action Bar
         act_row = QHBoxLayout()
         self.lbl_pending = QLabel("Pending Review Items: 0")
-        self.lbl_pending.setStyleSheet("font-weight: 700; color: #D97706;")
+        self.lbl_pending.setStyleSheet(f"font-weight: 700; color: {COLOR_WARNING};")
         act_row.addWidget(self.lbl_pending)
 
         act_row.addStretch()
 
-        self.btn_refresh = QPushButton("↻ Refresh Queue")
+        self.btn_refresh = QPushButton(" Refresh Queue")
+        self.btn_refresh.setIcon(get_icon("refresh", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_refresh.setProperty("class", "secondaryBtn")
         self.btn_refresh.clicked.connect(self.load_queue)
         act_row.addWidget(self.btn_refresh)
@@ -68,17 +75,20 @@ class ReviewQueuePage(QWidget):
 
         # Footer Buttons
         footer_row = QHBoxLayout()
-        self.btn_inspect = QPushButton("🔍 Inspect Details")
+        self.btn_inspect = QPushButton(" Inspect Details")
+        self.btn_inspect.setIcon(get_icon("eye", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_inspect.setProperty("class", "secondaryBtn")
         self.btn_inspect.clicked.connect(self.inspect_selected_item)
         footer_row.addWidget(self.btn_inspect)
 
-        self.btn_resolve = QPushButton("✓ Mark as Resolved")
+        self.btn_resolve = QPushButton(" Mark as Resolved")
+        self.btn_resolve.setIcon(get_icon("check", color="#FFFFFF", size=14))
         self.btn_resolve.setProperty("class", "successBtn")
         self.btn_resolve.clicked.connect(lambda: self.set_item_status("resolved"))
         footer_row.addWidget(self.btn_resolve)
 
-        self.btn_reject = QPushButton("✕ Reject & Dismiss")
+        self.btn_reject = QPushButton(" Reject & Dismiss")
+        self.btn_reject.setIcon(get_icon("x", color="#FFFFFF", size=14))
         self.btn_reject.setProperty("class", "dangerBtn")
         self.btn_reject.clicked.connect(lambda: self.set_item_status("rejected"))
         footer_row.addWidget(self.btn_reject)
@@ -107,11 +117,11 @@ class ReviewQueuePage(QWidget):
 
             status_item = QTableWidgetItem(item.status.title())
             if item.status == "pending":
-                status_item.setForeground(Qt.darkYellow)
+                status_item.setForeground(QColor(COLOR_WARNING))
             elif item.status in ["resolved", "approved"]:
-                status_item.setForeground(Qt.darkGreen)
+                status_item.setForeground(QColor(COLOR_SUCCESS))
             elif item.status == "rejected":
-                status_item.setForeground(Qt.red)
+                status_item.setForeground(QColor(COLOR_DANGER))
             self.table.setItem(row, 6, status_item)
 
             self.table.setItem(row, 7, QTableWidgetItem(str(item.created_at).replace("T", " ")[:16]))

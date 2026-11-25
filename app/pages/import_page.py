@@ -19,6 +19,11 @@ from app.dialogs.product_preview_dialog import ProductPreviewDialog
 from app.dialogs.repair_dialog import RepairProductDialog
 from app.widgets.async_worker import WorkerThread
 from core.logging_manager import logger
+from app.styles.icons import get_icon
+from app.styles.theme import (
+    COLOR_PRIMARY, COLOR_SUCCESS, COLOR_DANGER,
+    COLOR_TEXT_PRIMARY, COLOR_TEXT_MUTED
+)
 
 
 class ImportPage(QWidget):
@@ -92,7 +97,8 @@ class ImportPage(QWidget):
         self.chk_stop_rupture.setChecked(True)
         banner_row.addWidget(self.chk_stop_rupture)
 
-        self.btn_scan = QPushButton("🔍 Scan Supplier Category")
+        self.btn_scan = QPushButton(" Scan Supplier Category")
+        self.btn_scan.setIcon(get_icon("search", color="#FFFFFF", size=14))
         self.btn_scan.setProperty("class", "primaryBtn")
         self.btn_scan.clicked.connect(self.start_scan)
         banner_row.addWidget(self.btn_scan)
@@ -134,19 +140,22 @@ class ImportPage(QWidget):
         self.btn_clear_sel.clicked.connect(lambda: self.set_all_selection(False))
         act_row.addWidget(self.btn_clear_sel)
 
-        self.btn_preview = QPushButton("Preview Selected Details")
+        self.btn_preview = QPushButton(" Preview Selected Details")
+        self.btn_preview.setIcon(get_icon("eye", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_preview.setProperty("class", "secondaryBtn")
         self.btn_preview.clicked.connect(self.preview_selected_product)
         act_row.addWidget(self.btn_preview)
 
-        self.btn_repair = QPushButton("🛠 Repair Existing Product (#11644)")
+        self.btn_repair = QPushButton(" Repair Existing Product (#11644)")
+        self.btn_repair.setIcon(get_icon("sliders", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_repair.setProperty("class", "secondaryBtn")
         self.btn_repair.clicked.connect(self.open_repair_dialog)
         act_row.addWidget(self.btn_repair)
 
         act_row.addStretch()
 
-        self.btn_import = QPushButton("✓ Import Approved Products into WooCommerce")
+        self.btn_import = QPushButton(" Import Approved Products into WooCommerce")
+        self.btn_import.setIcon(get_icon("download", color="#FFFFFF", size=14))
         self.btn_import.setProperty("class", "successBtn")
         self.btn_import.setEnabled(False)
         self.btn_import.clicked.connect(self.start_import)

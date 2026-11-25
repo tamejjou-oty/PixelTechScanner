@@ -24,6 +24,7 @@ exports/
 temp/
 tmp/
 cache/
+*.ptbak
 
 # Generated builds and distributions
 build/
