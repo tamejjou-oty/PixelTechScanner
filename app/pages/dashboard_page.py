@@ -1,6 +1,6 @@
 """
-Dashboard Page for PixelTech Scanner.
-Displays real live statistics and recent operations from SQLite.
+Dashboard Page for PixelTech Scanner Personal Edition.
+Displays real live statistics and recent operations from SQLite with dark theme styling.
 """
 
 from PySide6.QtWidgets import (
@@ -8,13 +8,20 @@ from PySide6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QHeaderView, QFrame
 )
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 
 from database.database_manager import db_manager
 from app.widgets.stat_card import StatCard
+from app.styles.icons import get_icon
+from app.styles.theme import (
+    COLOR_PRIMARY, COLOR_SUCCESS, COLOR_DANGER,
+    COLOR_WARNING, COLOR_CYAN, COLOR_PURPLE,
+    COLOR_TEXT_PRIMARY, COLOR_TEXT_MUTED
+)
 
 
 class DashboardPage(QWidget):
-    """Real database-backed dashboard."""
+    """Real database-backed dashboard with high-contrast dark theme."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -39,7 +46,8 @@ class DashboardPage(QWidget):
 
         header_layout.addStretch()
 
-        self.refresh_btn = QPushButton("↻ Refresh Statistics")
+        self.refresh_btn = QPushButton(" Refresh")
+        self.refresh_btn.setIcon(get_icon("refresh", color=COLOR_TEXT_PRIMARY, size=14))
         self.refresh_btn.setProperty("class", "secondaryBtn")
         self.refresh_btn.clicked.connect(self.refresh_data)
         header_layout.addWidget(self.refresh_btn)
@@ -49,10 +57,10 @@ class DashboardPage(QWidget):
         # Stat Cards Grid Row 1
         cards_row1 = QHBoxLayout()
         cards_row1.setSpacing(14)
-        self.card_tracked = StatCard("Tracked Products", "0", "Monitored in database", "#2563EB")
-        self.card_imported = StatCard("Imported to Store", "0", "WooCommerce linked", "#059669")
-        self.card_in_stock = StatCard("In Stock", "0", "Currently available", "#10B981")
-        self.card_out_of_stock = StatCard("Out of Stock", "0", "Rupture de stock", "#EF4444")
+        self.card_tracked = StatCard("Tracked Products", "0", "Monitored in database", COLOR_PRIMARY, "tracked")
+        self.card_imported = StatCard("Imported to Store", "0", "WooCommerce linked", COLOR_SUCCESS, "store")
+        self.card_in_stock = StatCard("In Stock", "0", "Currently available", COLOR_SUCCESS, "check-circle")
+        self.card_out_of_stock = StatCard("Out of Stock", "0", "Rupture de stock", COLOR_DANGER, "x-circle")
         cards_row1.addWidget(self.card_tracked)
         cards_row1.addWidget(self.card_imported)
         cards_row1.addWidget(self.card_in_stock)
@@ -62,10 +70,10 @@ class DashboardPage(QWidget):
         # Stat Cards Grid Row 2
         cards_row2 = QHBoxLayout()
         cards_row2.setSpacing(14)
-        self.card_review = StatCard("Review Queue", "0", "Requires manual review", "#F59E0B")
-        self.card_changes = StatCard("Price Changes", "0", "Detected in snapshots", "#8B5CF6")
-        self.card_last_scan = StatCard("Last Scan", "Never", "Most recent scan", "#0284C7")
-        self.card_errors = StatCard("Recent Errors", "0", "Failed operations", "#DC2626")
+        self.card_review = StatCard("Review Queue", "0", "Requires manual review", COLOR_WARNING, "review")
+        self.card_changes = StatCard("Price Changes", "0", "Detected in snapshots", COLOR_PURPLE, "dollar-sign")
+        self.card_last_scan = StatCard("Last Scan", "Never", "Most recent scan", COLOR_CYAN, "clock")
+        self.card_errors = StatCard("Recent Errors", "0", "Failed operations", COLOR_DANGER, "alert-triangle")
         cards_row2.addWidget(self.card_review)
         cards_row2.addWidget(self.card_changes)
         cards_row2.addWidget(self.card_last_scan)
@@ -76,11 +84,11 @@ class DashboardPage(QWidget):
         table_frame = QFrame()
         table_frame.setProperty("class", "contentCard")
         tf_layout = QVBoxLayout(table_frame)
-        tf_layout.setContentsMargins(16, 14, 16, 14)
-        tf_layout.setSpacing(10)
+        tf_layout.setContentsMargins(18, 16, 18, 16)
+        tf_layout.setSpacing(12)
 
         tf_header = QLabel("Recent Scanner Operations")
-        tf_header.setStyleSheet("font-size: 15px; font-weight: 700; color: #0F172A;")
+        tf_header.setStyleSheet(f"font-size: 15px; font-weight: 700; color: {COLOR_TEXT_PRIMARY};")
         tf_layout.addWidget(tf_header)
 
         self.table = QTableWidget()
@@ -122,9 +130,9 @@ class DashboardPage(QWidget):
 
             status_item = QTableWidgetItem(str(op["status"]).replace("_", " ").title())
             if op["status"] == "completed":
-                status_item.setForeground(Qt.darkGreen)
+                status_item.setForeground(QColor(COLOR_SUCCESS))
             elif op["status"] == "stopped_early":
-                status_item.setForeground(Qt.blue)
+                status_item.setForeground(QColor(COLOR_CYAN))
             elif op["status"] == "failed":
-                status_item.setForeground(Qt.red)
+                status_item.setForeground(QColor(COLOR_DANGER))
             self.table.setItem(row, 6, status_item)

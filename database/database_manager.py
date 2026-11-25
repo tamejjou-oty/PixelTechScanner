@@ -18,9 +18,10 @@ from database.models import (
     ReviewQueueItem,
     OperationLog,
 )
+from core.path_manager import paths
 
-DEFAULT_DB_PATH = r"D:\PixelTechScanner\database\scanner.db"
-BACKUPS_DIR = r"D:\PixelTechScanner\backups"
+DEFAULT_DB_PATH = str(paths.db_path)
+BACKUPS_DIR = str(paths.backups_dir)
 
 
 class DatabaseManager:

@@ -14,6 +14,11 @@ from core.import_engine import import_engine
 from core.woo_client import woo_client
 from core.description_cleaner import strip_unwanted_css
 from app.widgets.async_worker import WorkerThread
+from app.styles.icons import get_icon
+from app.styles.theme import (
+    COLOR_TEXT_PRIMARY, COLOR_TEXT_MUTED, COLOR_PRIMARY,
+    COLOR_CYAN, COLOR_SUCCESS
+)
 
 
 class RepairProductDialog(QDialog):
@@ -37,7 +42,7 @@ class RepairProductDialog(QDialog):
 
         # Header Info Card
         header = QLabel("Repair Existing WooCommerce Product")
-        header.setStyleSheet("font-size: 16px; font-weight: 700; color: #0F172A;")
+        header.setStyleSheet(f"font-size: 16px; font-weight: 700; color: {COLOR_TEXT_PRIMARY};")
         layout.addWidget(header)
 
         sub_info = QLabel(
@@ -46,7 +51,7 @@ class RepairProductDialog(QDialog):
             "It will NEVER create a duplicate product, and will NOT alter existing prices, images, or full descriptions."
         )
         sub_info.setWordWrap(True)
-        sub_info.setStyleSheet("color: #64748B; font-size: 12px;")
+        sub_info.setStyleSheet(f"color: {COLOR_TEXT_MUTED}; font-size: 12px;")
         layout.addWidget(sub_info)
 
         # ID & Category row
@@ -59,7 +64,8 @@ class RepairProductDialog(QDialog):
         self.cat_url_edit = QLineEdit("https://pixatech.ma/product-category/image-son/peripheriques/souris/")
         id_row.addWidget(self.cat_url_edit, 3)
 
-        self.btn_fetch_preview = QPushButton("Fetch Correction Preview")
+        self.btn_fetch_preview = QPushButton(" Fetch Correction Preview")
+        self.btn_fetch_preview.setIcon(get_icon("activity", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_fetch_preview.setProperty("class", "secondaryBtn")
         self.btn_fetch_preview.clicked.connect(self.load_preview)
         id_row.addWidget(self.btn_fetch_preview)
@@ -109,12 +115,14 @@ class RepairProductDialog(QDialog):
         btn_row = QHBoxLayout()
         btn_row.addStretch()
 
-        self.btn_cancel = QPushButton("Cancel")
+        self.btn_cancel = QPushButton(" Cancel")
+        self.btn_cancel.setIcon(get_icon("x", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_cancel.setProperty("class", "secondaryBtn")
         self.btn_cancel.clicked.connect(self.reject)
         btn_row.addWidget(self.btn_cancel)
 
-        self.btn_apply = QPushButton("✓ Apply Approved Correction to Product")
+        self.btn_apply = QPushButton(" Apply Approved Correction")
+        self.btn_apply.setIcon(get_icon("check", color="#FFFFFF", size=14))
         self.btn_apply.setProperty("class", "successBtn")
         self.btn_apply.setEnabled(False)
         self.btn_apply.clicked.connect(self.apply_correction)

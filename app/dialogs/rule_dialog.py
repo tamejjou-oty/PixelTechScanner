@@ -9,6 +9,8 @@ from PySide6.QtWidgets import (
 from typing import Optional
 from database.models import CategoryPricingRule
 from database.database_manager import db_manager
+from app.styles.icons import get_icon
+from app.styles.theme import COLOR_TEXT_PRIMARY
 
 
 class CategoryRuleDialog(QDialog):
@@ -87,12 +89,14 @@ class CategoryRuleDialog(QDialog):
         btn_row = QHBoxLayout()
         btn_row.addStretch()
 
-        btn_cancel = QPushButton("Cancel")
+        btn_cancel = QPushButton(" Cancel")
+        btn_cancel.setIcon(get_icon("x", color=COLOR_TEXT_PRIMARY, size=14))
         btn_cancel.setProperty("class", "secondaryBtn")
         btn_cancel.clicked.connect(self.reject)
         btn_row.addWidget(btn_cancel)
 
-        btn_save = QPushButton("Save Rule")
+        btn_save = QPushButton(" Save Rule")
+        btn_save.setIcon(get_icon("check", color="#FFFFFF", size=14))
         btn_save.setProperty("class", "primaryBtn")
         btn_save.clicked.connect(self.save_rule)
         btn_row.addWidget(btn_save)

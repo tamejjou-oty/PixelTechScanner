@@ -8,10 +8,13 @@ from PySide6.QtWidgets import (
     QTableWidget, QTableWidgetItem, QHeaderView, QMessageBox
 )
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 
 from database.database_manager import db_manager
 from database.models import CategoryPricingRule
 from app.dialogs.rule_dialog import CategoryRuleDialog
+from app.styles.icons import get_icon
+from app.styles.theme import COLOR_SUCCESS, COLOR_TEXT_MUTED, COLOR_TEXT_PRIMARY
 
 
 class CategoryRulesPage(QWidget):
@@ -40,18 +43,20 @@ class CategoryRulesPage(QWidget):
 
         # Action Buttons Row
         btn_row = QHBoxLayout()
-        self.lbl_info = QLabel("Existing Approved Rules:")
-        self.lbl_info.setStyleSheet("font-weight: 600; color: #334155;")
+        self.lbl_info = QLabel("Existing Category & Pricing Rules:")
+        self.lbl_info.setStyleSheet(f"font-weight: 600; color: {COLOR_TEXT_PRIMARY};")
         btn_row.addWidget(self.lbl_info)
 
         btn_row.addStretch()
 
-        self.btn_refresh = QPushButton("↻ Refresh")
+        self.btn_refresh = QPushButton(" Refresh")
+        self.btn_refresh.setIcon(get_icon("refresh", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_refresh.setProperty("class", "secondaryBtn")
         self.btn_refresh.clicked.connect(self.load_rules)
         btn_row.addWidget(self.btn_refresh)
 
-        self.btn_add = QPushButton("+ Add Category Rule")
+        self.btn_add = QPushButton(" Add Category Rule")
+        self.btn_add.setIcon(get_icon("plus", color="#FFFFFF", size=14))
         self.btn_add.setProperty("class", "primaryBtn")
         self.btn_add.clicked.connect(self.add_rule)
         btn_row.addWidget(self.btn_add)
@@ -73,7 +78,8 @@ class CategoryRulesPage(QWidget):
 
         # Footer
         footer_row = QHBoxLayout()
-        self.btn_edit = QPushButton("Edit Rule")
+        self.btn_edit = QPushButton(" Edit Rule")
+        self.btn_edit.setIcon(get_icon("edit", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_edit.setProperty("class", "secondaryBtn")
         self.btn_edit.clicked.connect(self.edit_selected_rule)
         footer_row.addWidget(self.btn_edit)
@@ -101,7 +107,7 @@ class CategoryRulesPage(QWidget):
             self.table.setItem(row, 6, QTableWidgetItem(stock_opt))
 
             active_item = QTableWidgetItem("Active" if r.is_active else "Disabled")
-            active_item.setForeground(Qt.darkGreen if r.is_active else Qt.darkGray)
+            active_item.setForeground(QColor(COLOR_SUCCESS) if r.is_active else QColor(COLOR_TEXT_MUTED))
             self.table.setItem(row, 7, active_item)
 
     def add_rule(self):
