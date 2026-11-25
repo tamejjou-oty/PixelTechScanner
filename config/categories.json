@@ -1,0 +1,12 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "name": "Souris",
+      "supplier_name": "SupplierA",
+      "supplier_category_url": "https://suppliera.example/product-category/peripheriques/souris/",
+      "pixatech_category_url": "https://pixatech.ma/product-category/image-son/peripheriques/souris/",
+      "pixatech_category_id": null
+    }
+  ]
+}

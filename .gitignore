@@ -1,0 +1,44 @@
+﻿# Python environment and cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Private configuration
+config/settings.json
+config/secrets.json
+config/.env
+.env
+.env.*
+
+# Customer and local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Local backups and generated data
+backups/
+logs/
+exports/
+temp/
+tmp/
+cache/
+
+# Generated builds and distributions
+build/
+build_*/
+dist/
+dist_*/
+
+# Local IDE files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Sensitive certificates and keys
+*.pem
+*.key
+*.p12
+*.pfx

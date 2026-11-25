@@ -1,0 +1,22 @@
+{
+  "suppliers": {
+    "suppliera": {
+      "name": "SupplierA",
+      "base_url": "https://suppliera.example",
+      "is_active": true,
+      "stock_ordering_enabled": true,
+      "pagination_param": "page",
+      "pagination_type": "path_page",
+      "request_delay": 1.0
+    },
+    "supplierb": {
+      "name": "SupplierB",
+      "base_url": "https://supplierb.example",
+      "is_active": true,
+      "stock_ordering_enabled": true,
+      "pagination_param": "page",
+      "pagination_type": "query_page",
+      "request_delay": 1.0
+    }
+  }
+}
