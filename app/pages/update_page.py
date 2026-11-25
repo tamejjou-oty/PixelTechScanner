@@ -18,6 +18,8 @@ from core.update_engine import update_engine, format_stock_display
 from database.database_manager import db_manager
 from app.widgets.async_worker import WorkerThread
 from core.logging_manager import logger
+from app.styles.icons import get_icon
+from app.styles.theme import COLOR_TEXT_PRIMARY
 
 
 class UpdatePage(QWidget):
@@ -76,12 +78,14 @@ class UpdatePage(QWidget):
 
         row2.addStretch()
 
-        self.btn_load = QPushButton("Load Tracked Products")
+        self.btn_load = QPushButton(" Load Tracked Products")
+        self.btn_load.setIcon(get_icon("database", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_load.setProperty("class", "secondaryBtn")
         self.btn_load.clicked.connect(self.load_tracked)
         row2.addWidget(self.btn_load)
 
-        self.btn_verify = QPushButton("⚡ Verify Live Prices & Stock")
+        self.btn_verify = QPushButton(" Verify Live Prices & Stock")
+        self.btn_verify.setIcon(get_icon("activity", color="#FFFFFF", size=14))
         self.btn_verify.setProperty("class", "primaryBtn")
         self.btn_verify.clicked.connect(self.start_verification)
         row2.addWidget(self.btn_verify)
@@ -117,7 +121,8 @@ class UpdatePage(QWidget):
 
         act_row.addStretch()
 
-        self.btn_apply = QPushButton("✓ Apply Selected Updates to WooCommerce")
+        self.btn_apply = QPushButton(" Apply Selected Updates to WooCommerce")
+        self.btn_apply.setIcon(get_icon("check", color="#FFFFFF", size=14))
         self.btn_apply.setProperty("class", "successBtn")
         self.btn_apply.setEnabled(False)
         self.btn_apply.clicked.connect(self.start_apply_updates)
@@ -351,14 +356,14 @@ class UpdatePage(QWidget):
             bold_font = QFont()
             bold_font.setBold(True)
 
-            red_brush = QBrush(QColor("#DC2626"))         # Primary Red for required actions
-            dark_red_brush = QBrush(QColor("#B91C1C"))
-            green_brush = QBrush(QColor("#059669"))       # Green for in-stock or updated
-            gray_brush = QBrush(QColor("#64748B"))        # Neutral gray for unchanged
-            amber_brush = QBrush(QColor("#D97706"))       # Amber for error/warning
+            red_brush = QBrush(QColor("#DC2626"))         # High-contrast Red for required actions
+            dark_red_brush = QBrush(QColor("#F87171"))
+            green_brush = QBrush(QColor("#22C55E"))       # Vibrant Green for in-stock or updated
+            gray_brush = QBrush(QColor("#94A3B8"))        # Neutral muted gray
+            amber_brush = QBrush(QColor("#F59E0B"))       # Amber for error/warning
 
-            red_bg_brush = QBrush(QColor("#FEF2F2"))      # Light red row highlight
-            amber_bg_brush = QBrush(QColor("#FFFBEB"))    # Light amber row highlight
+            red_bg_brush = QBrush(QColor(48, 18, 24))     # Deep dark-red row tint
+            amber_bg_brush = QBrush(QColor(46, 32, 12))   # Deep dark-amber row tint
 
             for row, item in enumerate(self.verified_items):
                 rev_status = item.get("review_status", "pending")

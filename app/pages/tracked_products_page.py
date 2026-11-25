@@ -9,9 +9,12 @@ from PySide6.QtWidgets import (
     QHeaderView, QMessageBox, QDialog, QTextEdit
 )
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QColor
 
 from database.database_manager import db_manager
 from database.models import TrackedProduct
+from app.styles.icons import get_icon
+from app.styles.theme import COLOR_SUCCESS, COLOR_DANGER, COLOR_TEXT_PRIMARY
 
 
 class TrackedProductsPage(QWidget):
@@ -55,7 +58,8 @@ class TrackedProductsPage(QWidget):
         self.stock_filter.currentIndexChanged.connect(self.filter_table)
         filter_bar.addWidget(self.stock_filter, 1)
 
-        self.btn_refresh = QPushButton("↻ Refresh")
+        self.btn_refresh = QPushButton(" Refresh")
+        self.btn_refresh.setIcon(get_icon("refresh", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_refresh.setProperty("class", "secondaryBtn")
         self.btn_refresh.clicked.connect(self.load_products)
         filter_bar.addWidget(self.btn_refresh)
@@ -82,7 +86,8 @@ class TrackedProductsPage(QWidget):
 
         footer_row.addStretch()
 
-        self.btn_view_history = QPushButton("📜 View Product History")
+        self.btn_view_history = QPushButton(" View Product History")
+        self.btn_view_history.setIcon(get_icon("history", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_view_history.setProperty("class", "secondaryBtn")
         self.btn_view_history.clicked.connect(self.show_product_history)
         footer_row.addWidget(self.btn_view_history)
@@ -138,9 +143,9 @@ class TrackedProductsPage(QWidget):
 
             avail_item = QTableWidgetItem((p.last_availability or "unknown").replace("_", " ").title())
             if p.last_availability == "in_stock":
-                avail_item.setForeground(Qt.darkGreen)
+                avail_item.setForeground(QColor(COLOR_SUCCESS))
             elif p.last_availability == "out_of_stock":
-                avail_item.setForeground(Qt.red)
+                avail_item.setForeground(QColor(COLOR_DANGER))
             self.table.setItem(row, 8, avail_item)
 
     def show_product_history(self):

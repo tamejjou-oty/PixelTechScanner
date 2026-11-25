@@ -761,9 +761,14 @@ class WooCommerceClient:
         return False, msg
 
 
-def load_client_from_settings(client: WooCommerceClient, config_path: str = r"D:\PixelTechScanner\config\settings.json"):
+from core.path_manager import paths
+
+
+def load_client_from_settings(client: WooCommerceClient, config_path: str = None):
     """Loads WooCommerce configuration from settings.json if present."""
     import os
+    if not config_path:
+        config_path = str(paths.config_dir / "settings.json")
     if os.path.exists(config_path):
         try:
             with open(config_path, "r", encoding="utf-8") as f:

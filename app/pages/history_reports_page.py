@@ -16,9 +16,12 @@ from PySide6.QtCore import Qt
 
 import openpyxl
 from database.database_manager import db_manager
+from core.path_manager import paths
 from core.logging_manager import logger
+from app.styles.icons import get_icon
+from app.styles.theme import COLOR_PRIMARY, COLOR_TEXT_PRIMARY
 
-EXPORTS_DIR = r"D:\PixelTechScanner\exports"
+EXPORTS_DIR = str(paths.exports_dir)
 os.makedirs(EXPORTS_DIR, exist_ok=True)
 
 
@@ -58,19 +61,22 @@ class HistoryReportsPage(QWidget):
         ])
         export_bar.addWidget(self.dataset_combo, 2)
 
-        self.btn_export_csv = QPushButton("📥 Export to CSV")
+        self.btn_export_csv = QPushButton(" Export to CSV")
+        self.btn_export_csv.setIcon(get_icon("file-spreadsheet", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_export_csv.setProperty("class", "secondaryBtn")
         self.btn_export_csv.clicked.connect(self.export_csv)
         export_bar.addWidget(self.btn_export_csv)
 
-        self.btn_export_xlsx = QPushButton("📊 Export to Excel (.xlsx)")
+        self.btn_export_xlsx = QPushButton(" Export to Excel (.xlsx)")
+        self.btn_export_xlsx.setIcon(get_icon("file-spreadsheet", color="#FFFFFF", size=14))
         self.btn_export_xlsx.setProperty("class", "primaryBtn")
         self.btn_export_xlsx.clicked.connect(self.export_xlsx)
         export_bar.addWidget(self.btn_export_xlsx)
 
         export_bar.addStretch()
 
-        self.btn_refresh = QPushButton("↻ Refresh Logs")
+        self.btn_refresh = QPushButton(" Refresh Logs")
+        self.btn_refresh.setIcon(get_icon("refresh", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_refresh.setProperty("class", "secondaryBtn")
         self.btn_refresh.clicked.connect(self.load_history)
         export_bar.addWidget(self.btn_refresh)

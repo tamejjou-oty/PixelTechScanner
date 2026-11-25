@@ -14,6 +14,11 @@ from PySide6.QtCore import Qt
 from database.models import ScrapedCandidate
 from core.seo_generator import seo_generator
 from core.description_cleaner import strip_unwanted_css
+from app.styles.icons import get_icon
+from app.styles.theme import (
+    COLOR_TEXT_PRIMARY, COLOR_TEXT_MUTED, COLOR_SUCCESS,
+    COLOR_DANGER, COLOR_PRIMARY, COLOR_CYAN
+)
 
 
 class ProductPreviewDialog(QDialog):
@@ -46,7 +51,7 @@ class ProductPreviewDialog(QDialog):
         hf_layout.setSpacing(8)
 
         title_lbl = QLabel(self.candidate.title)
-        title_lbl.setStyleSheet("font-size: 16px; font-weight: 700; color: #0F172A;")
+        title_lbl.setStyleSheet(f"font-size: 16px; font-weight: 700; color: {COLOR_TEXT_PRIMARY};")
         title_lbl.setWordWrap(True)
         hf_layout.addWidget(title_lbl)
 
@@ -57,7 +62,7 @@ class ProductPreviewDialog(QDialog):
         def add_summary_item(lbl_text, val_text, color=None):
             box = QVBoxLayout()
             l = QLabel(lbl_text)
-            l.setStyleSheet("font-size: 11px; color: #64748B; font-weight: 600;")
+            l.setStyleSheet(f"font-size: 11px; color: {COLOR_TEXT_MUTED}; font-weight: 600;")
             v = QLabel(str(val_text))
             v_style = "font-size: 13px; font-weight: 700;"
             if color:
@@ -69,15 +74,15 @@ class ProductPreviewDialog(QDialog):
 
         add_summary_item("SUPPLIER", self.candidate.supplier_name)
         add_summary_item("SUPPLIER PRICE", f"{self.candidate.supplier_price:.2f} MAD" if self.candidate.supplier_price else "N/A")
-        add_summary_item("PROPOSED PRICE", f"{self.candidate.proposed_pixatech_price:.2f} MAD" if self.candidate.proposed_pixatech_price else "Needs Rule", "#2563EB")
-        add_summary_item("AVAILABILITY", self.candidate.availability.replace("_", " ").title(), "#059669" if self.candidate.availability == "in_stock" else "#DC2626")
+        add_summary_item("PROPOSED PRICE", f"{self.candidate.proposed_pixatech_price:.2f} MAD" if self.candidate.proposed_pixatech_price else "Needs Rule", COLOR_PRIMARY)
+        add_summary_item("AVAILABILITY", self.candidate.availability.replace("_", " ").title(), COLOR_SUCCESS if self.candidate.availability == "in_stock" else COLOR_DANGER)
         woo_stock_mapped = "instock" if self.candidate.availability == "in_stock" else "outofstock"
-        add_summary_item("WOO STOCK", woo_stock_mapped, "#059669" if woo_stock_mapped == "instock" else "#DC2626")
+        add_summary_item("WOO STOCK", woo_stock_mapped, COLOR_SUCCESS if woo_stock_mapped == "instock" else COLOR_DANGER)
         add_summary_item("SKU / REF", self.candidate.supplier_sku or self.candidate.supplier_reference or "Missing")
 
         # Category display
         cat_display = f"{self.candidate.destination_category_name or 'Souris'} (ID #{self.candidate.destination_category_id or 'Auto'})"
-        add_summary_item("DESTINATION CATEGORY", cat_display, "#0284C7")
+        add_summary_item("DESTINATION CATEGORY", cat_display, COLOR_CYAN)
 
         summary_row.addStretch()
         hf_layout.addLayout(summary_row)
@@ -217,12 +222,14 @@ class ProductPreviewDialog(QDialog):
         btn_row = QHBoxLayout()
         btn_row.addStretch()
 
-        self.btn_cancel = QPushButton("Close")
+        self.btn_cancel = QPushButton(" Close")
+        self.btn_cancel.setIcon(get_icon("x", color=COLOR_TEXT_PRIMARY, size=14))
         self.btn_cancel.setProperty("class", "secondaryBtn")
         self.btn_cancel.clicked.connect(self.reject)
         btn_row.addWidget(self.btn_cancel)
 
-        self.btn_approve = QPushButton("✓ Approve Product for Import")
+        self.btn_approve = QPushButton(" Approve Product for Import")
+        self.btn_approve.setIcon(get_icon("check", color="#FFFFFF", size=14))
         self.btn_approve.setProperty("class", "successBtn")
         self.btn_approve.clicked.connect(self.approve_product)
         btn_row.addWidget(self.btn_approve)
