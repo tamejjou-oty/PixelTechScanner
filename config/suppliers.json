@@ -1,0 +1,22 @@
+{
+  "suppliers": {
+    "zonetech": {
+      "name": "ZoneTech",
+      "base_url": "https://zonetech.ma",
+      "is_active": true,
+      "stock_ordering_enabled": true,
+      "pagination_param": "page",
+      "pagination_type": "path_page",
+      "request_delay": 1.0
+    },
+    "ultrapc": {
+      "name": "UltraPC",
+      "base_url": "https://www.ultrapc.ma",
+      "is_active": true,
+      "stock_ordering_enabled": true,
+      "pagination_param": "page",
+      "pagination_type": "query_page",
+      "request_delay": 1.0
+    }
+  }
+}

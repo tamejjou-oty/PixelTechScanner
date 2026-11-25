@@ -1,0 +1,12 @@
+{
+  "categories": [
+    {
+      "id": 1,
+      "name": "Souris",
+      "supplier_name": "ZoneTech",
+      "supplier_category_url": "https://zonetech.ma/product-category/peripheriques/souris/",
+      "pixatech_category_url": "https://pixatech.ma/product-category/image-son/peripheriques/souris/",
+      "pixatech_category_id": null
+    }
+  ]
+}
