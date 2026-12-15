@@ -78,7 +78,7 @@ class MainWindow(QMainWindow):
         s_layout.addStretch()
 
         # Footer info in sidebar
-        ver_lbl = QLabel("v1.0.0 Production\nPixatech Integration")
+        ver_lbl = QLabel("v1.0.0 Production\nYourBrand Integration")
         ver_lbl.setStyleSheet("color: #64748B; font-size: 11px;")
         s_layout.addWidget(ver_lbl)
 

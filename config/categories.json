@@ -5,8 +5,8 @@
       "name": "Souris",
       "supplier_name": "SupplierA",
       "supplier_category_url": "https://suppliera.example/product-category/peripheriques/souris/",
-      "pixatech_category_url": "https://pixatech.ma/product-category/image-son/peripheriques/souris/",
-      "pixatech_category_id": null
+      "shop_category_url": "https://yourstore.example/product-category/image-son/peripheriques/souris/",
+      "shop_category_id": null
     }
   ]
 }

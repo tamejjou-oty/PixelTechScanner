@@ -39,15 +39,15 @@ class ImportEngine:
         self,
         supplier_name: str,
         supplier_category_url: str,
-        pixatech_category_url: str,
-        pixatech_category_id: Optional[int] = None,
+        shop_category_url: str,
+        shop_category_id: Optional[int] = None,
         stop_on_rupture: bool = True,
         max_pages: int = 50,
         progress_callback: Optional[Callable[[int, int, str], None]] = None
     ) -> Tuple[List[ScrapedCandidate], Dict[str, Any], str]:
         """
         Step 1 - 4:
-        Scans supplier category, reads Pixatech category, compares products,
+        Scans supplier category, reads YourBrand category, compares products,
         and generates candidate list.
         """
         op_id = generate_operation_id("import_scan")
@@ -77,33 +77,33 @@ class ImportEngine:
             progress_callback=progress_callback
         )
 
-        # 2. Resolve Pixatech Destination Category with Certainty
-        pixatech_category_name = ""
-        if pixatech_category_url and not pixatech_category_id:
-            cat_info = self.woo.resolve_category_by_url(pixatech_category_url)
+        # 2. Resolve YourBrand Destination Category with Certainty
+        shop_category_name = ""
+        if shop_category_url and not shop_category_id:
+            cat_info = self.woo.resolve_category_by_url(shop_category_url)
             if cat_info:
-                pixatech_category_id = cat_info.get("id")
-                pixatech_category_name = cat_info.get("name", "")
+                shop_category_id = cat_info.get("id")
+                shop_category_name = cat_info.get("name", "")
                 logger.info(f"[{op_id}] Resolved destination category: {cat_info}")
             else:
-                logger.warning(f"[{op_id}] Could NOT resolve destination category for '{pixatech_category_url}'")
+                logger.warning(f"[{op_id}] Could NOT resolve destination category for '{shop_category_url}'")
 
-        existing_pixatech_products = []
-        if pixatech_category_id:
-            existing_pixatech_products = self.woo.get_products_in_category(pixatech_category_id)
+        existing_shop_products = []
+        if shop_category_id:
+            existing_shop_products = self.woo.get_products_in_category(shop_category_id)
 
-        # 3. Compare with Pixatech products & apply rules
+        # 3. Compare with YourBrand products & apply rules
         prepared_candidates = self.comparison.compare_and_prepare_candidates(
             candidates=candidates,
             supplier_category_url=supplier_category_url,
-            pixatech_category_url=pixatech_category_url,
-            pixatech_category_id=pixatech_category_id,
-            existing_pixatech_products=existing_pixatech_products
+            shop_category_url=shop_category_url,
+            shop_category_id=shop_category_id,
+            existing_shop_products=existing_shop_products
         )
 
         for cand in prepared_candidates:
-            cand.destination_category_name = pixatech_category_name
-            if not pixatech_category_id:
+            cand.destination_category_name = shop_category_name
+            if not shop_category_id:
                 cand.selected = False
                 cand.review_status = "needs_review"
                 cand.review_reasons.append("Destination category ID could not be resolved from WooCommerce.")
@@ -165,7 +165,7 @@ class ImportEngine:
         self.pricing.apply_pricing_to_candidate(
             candidate=detailed,
             supplier_category_url=detailed.destination_category_url,
-            pixatech_category_url=detailed.destination_category_url
+            shop_category_url=detailed.destination_category_url
         )
 
         return detailed
@@ -277,7 +277,7 @@ class ImportEngine:
             payload = {
                 "name": cand.title,
                 "type": "simple",
-                "regular_price": f"{cand.proposed_pixatech_price:.2f}" if cand.proposed_pixatech_price else "",
+                "regular_price": f"{cand.proposed_shop_price:.2f}" if cand.proposed_shop_price else "",
                 "description": desc_to_use,
                 "short_description": short_desc_to_use,
                 "sku": sku_to_use,
@@ -307,10 +307,10 @@ class ImportEngine:
                     supplier_sku=cand.supplier_sku,
                     supplier_reference=cand.supplier_reference,
                     supplier_category_url=cand.destination_category_url,
-                    pixatech_category_url=cand.destination_category_url,
-                    pixatech_category_id=cand.destination_category_id,
+                    shop_category_url=cand.destination_category_url,
+                    shop_category_id=cand.destination_category_id,
                     last_supplier_price=cand.supplier_price,
-                    last_pixatech_price=cand.proposed_pixatech_price,
+                    last_shop_price=cand.proposed_shop_price,
                     last_availability=cand.availability,
                     last_scan_date=now_iso,
                     tracking_status="active",
@@ -328,8 +328,8 @@ class ImportEngine:
                 self.db.add_price_stock_history(PriceStockHistory(
                     tracked_product_id=tp_id,
                     supplier_price=cand.supplier_price,
-                    pixatech_price=cand.proposed_pixatech_price,
-                    proposed_pixatech_price=cand.proposed_pixatech_price,
+                    shop_price=cand.proposed_shop_price,
+                    proposed_shop_price=cand.proposed_shop_price,
                     availability=cand.availability,
                     verification_timestamp=now_iso,
                     scan_result="imported",
@@ -372,7 +372,7 @@ class ImportEngine:
     def repair_imported_product(
         self,
         woo_product_id: int,
-        destination_category_url: str = "https://pixatech.ma/product-category/image-son/peripheriques/souris/",
+        destination_category_url: str = "https://yourstore.example/product-category/image-son/peripheriques/souris/",
         user_approved: bool = False
     ) -> Tuple[bool, str, Dict[str, Any]]:
         """
@@ -465,8 +465,8 @@ class ImportEngine:
             # Update SQLite tracked product
             tp = self.db.get_tracked_product_by_woo_id(woo_product_id)
             if tp:
-                tp.pixatech_category_id = verified_cat_id
-                tp.pixatech_category_url = destination_category_url
+                tp.shop_category_id = verified_cat_id
+                tp.shop_category_url = destination_category_url
                 self.db.save_tracked_product(tp)
 
             self.db.create_operation_log(OperationLog(

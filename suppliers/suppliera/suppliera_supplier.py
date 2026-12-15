@@ -323,7 +323,7 @@ class SupplierASupplier(BaseSupplier):
 
                     if rows_html:
                         short_desc_html = (
-                            '<div class="pixatech-fiche-technique">\n'
+                            '<div class="shop-fiche-technique">\n'
                             '  <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 8px;">Fiche Technique</h3>\n'
                             '  <table class="woocommerce-product-attributes shop_attributes" style="width: 100%; border-collapse: collapse;">\n'
                             '    <tbody>\n'
@@ -345,7 +345,7 @@ class SupplierASupplier(BaseSupplier):
                     if items_html:
                         fiche_found = True
                         short_desc_html = (
-                            '<div class="pixatech-fiche-technique">\n'
+                            '<div class="shop-fiche-technique">\n'
                             '  <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 8px;">Fiche Technique</h3>\n'
                             '  <ul>\n' + "\n".join(items_html) + '\n  </ul>\n</div>'
                         )
@@ -370,7 +370,7 @@ class SupplierASupplier(BaseSupplier):
                                     rows_html.append(f"    <tr>\n      <th>{k}</th>\n      <td>{v}</td>\n    </tr>")
                         if rows_html:
                             short_desc_html = (
-                                '<div class="pixatech-fiche-technique">\n'
+                                '<div class="shop-fiche-technique">\n'
                                 '  <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 8px;">Fiche Technique</h3>\n'
                                 '  <table class="woocommerce-product-attributes shop_attributes" style="width: 100%; border-collapse: collapse;">\n'
                                 '    <tbody>\n'

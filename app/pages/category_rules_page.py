@@ -1,6 +1,6 @@
 """
 Category & Pricing Rules Page for PixelTech Scanner.
-Manage supplier-to-Pixatech category mappings, specific pricing rules, and stock ordering validation flags.
+Manage supplier-to-YourBrand category mappings, specific pricing rules, and stock ordering validation flags.
 """
 
 from PySide6.QtWidgets import (
@@ -62,7 +62,7 @@ class CategoryRulesPage(QWidget):
         self.table = QTableWidget()
         self.table.setColumnCount(8)
         self.table.setHorizontalHeaderLabels([
-            "ID", "Supplier", "Supplier Category URL", "Pixatech Destination URL",
+            "ID", "Supplier", "Supplier Category URL", "YourBrand Destination URL",
             "Mode", "Margin", "Stock Optimization", "Active"
         ])
         self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
@@ -89,7 +89,7 @@ class CategoryRulesPage(QWidget):
             self.table.setItem(row, 0, QTableWidgetItem(str(r.id)))
             self.table.setItem(row, 1, QTableWidgetItem(r.supplier_name))
             self.table.setItem(row, 2, QTableWidgetItem(r.supplier_category_url))
-            self.table.setItem(row, 3, QTableWidgetItem(r.pixatech_category_url))
+            self.table.setItem(row, 3, QTableWidgetItem(r.shop_category_url))
 
             mode_str = "Fixed MAD" if r.pricing_mode == "fixed" else "Percentage (%)"
             self.table.setItem(row, 4, QTableWidgetItem(mode_str))

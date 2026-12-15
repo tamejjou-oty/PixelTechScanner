@@ -18,7 +18,7 @@ def test_unconfigured_client_blocks_calls():
 
 def test_test_connection_success(monkeypatch):
     client = WooCommerceClient(
-        store_url="https://pixatech.ma",
+        store_url="https://yourstore.example",
         consumer_key="ck_test12345678901234567890",
         consumer_secret="cs_test12345678901234567890"
     )
@@ -26,7 +26,7 @@ def test_test_connection_success(monkeypatch):
     mock_resp.status_code = 200
     mock_resp.json.return_value = {
         "environment": {
-            "site_title": "Pixatech Test Store",
+            "site_title": "YourBrand Test Store",
             "version": "8.9.0",
             "wp_version": "6.5.3"
         }
@@ -36,11 +36,11 @@ def test_test_connection_success(monkeypatch):
     ok, msg, info = client.test_connection()
     assert ok is True
     assert "v8.9.0" in msg
-    assert info["site_title"] == "Pixatech Test Store"
+    assert info["site_title"] == "YourBrand Test Store"
 
 
 def test_get_categories_pagination(monkeypatch):
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
 
     def mock_get(url, **kwargs):
         resp = MagicMock()
@@ -59,7 +59,7 @@ def test_get_categories_pagination(monkeypatch):
 
 
 def test_create_product_requires_user_approval():
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
     # Calling with user_approved=False must immediately block
     success, new_id, msg, verif = client.create_product({"name": "Test Mouse", "categories": [{"id": 227}]}, user_approved=False)
     assert success is False
@@ -68,7 +68,7 @@ def test_create_product_requires_user_approval():
 
 
 def test_create_product_with_approval(monkeypatch):
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
     mock_resp = MagicMock()
     mock_resp.status_code = 201
     mock_resp.json.return_value = {
@@ -99,14 +99,14 @@ def test_create_product_with_approval(monkeypatch):
 
 
 def test_update_price_requires_user_approval():
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
     success, msg = client.update_product_price(product_id=1234, new_price=289.0, user_approved=False)
     assert success is False
     assert "approval is required" in msg
 
 
 def test_update_price_with_approval(monkeypatch):
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
     mock_resp = MagicMock()
     mock_resp.status_code = 200
     mock_resp.json.return_value = {"id": 1234, "regular_price": "289.00"}

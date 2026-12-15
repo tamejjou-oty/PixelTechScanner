@@ -18,11 +18,11 @@ class TrackedProduct:
     supplier_sku: Optional[str] = None
     supplier_reference: Optional[str] = None
     supplier_category_url: Optional[str] = None
-    pixatech_category_url: Optional[str] = None
-    pixatech_category_id: Optional[int] = None
+    shop_category_url: Optional[str] = None
+    shop_category_id: Optional[int] = None
     pricing_rule_id: Optional[int] = None
     last_supplier_price: Optional[float] = None
-    last_pixatech_price: Optional[float] = None
+    last_shop_price: Optional[float] = None
     last_availability: Optional[str] = "unknown"  # in_stock, out_of_stock, unknown
     last_scan_date: Optional[str] = None
     tracking_status: str = "active"  # active, paused, archived
@@ -41,11 +41,11 @@ class TrackedProduct:
             "supplier_sku": self.supplier_sku,
             "supplier_reference": self.supplier_reference,
             "supplier_category_url": self.supplier_category_url,
-            "pixatech_category_url": self.pixatech_category_url,
-            "pixatech_category_id": self.pixatech_category_id,
+            "shop_category_url": self.shop_category_url,
+            "shop_category_id": self.shop_category_id,
             "pricing_rule_id": self.pricing_rule_id,
             "last_supplier_price": self.last_supplier_price,
-            "last_pixatech_price": self.last_pixatech_price,
+            "last_shop_price": self.last_shop_price,
             "last_availability": self.last_availability,
             "last_scan_date": self.last_scan_date,
             "tracking_status": self.tracking_status,
@@ -60,8 +60,8 @@ class PriceStockHistory:
     id: Optional[int] = None
     tracked_product_id: Optional[int] = None
     supplier_price: Optional[float] = None
-    pixatech_price: Optional[float] = None
-    proposed_pixatech_price: Optional[float] = None
+    shop_price: Optional[float] = None
+    proposed_shop_price: Optional[float] = None
     availability: Optional[str] = "unknown"
     verification_timestamp: Optional[str] = None
     supplier_page_status: Optional[int] = 200
@@ -74,8 +74,8 @@ class PriceStockHistory:
             "id": self.id,
             "tracked_product_id": self.tracked_product_id,
             "supplier_price": self.supplier_price,
-            "pixatech_price": self.pixatech_price,
-            "proposed_pixatech_price": self.proposed_pixatech_price,
+            "shop_price": self.shop_price,
+            "proposed_shop_price": self.proposed_shop_price,
             "availability": self.availability,
             "verification_timestamp": self.verification_timestamp,
             "supplier_page_status": self.supplier_page_status,
@@ -90,8 +90,8 @@ class CategoryPricingRule:
     id: Optional[int] = None
     supplier_name: str = ""
     supplier_category_url: str = ""
-    pixatech_category_url: str = ""
-    pixatech_category_id: Optional[int] = None
+    shop_category_url: str = ""
+    shop_category_id: Optional[int] = None
     pricing_mode: str = "fixed"  # 'fixed' (MAD) or 'percentage'
     margin_value: float = 0.0
     stock_ordering_validated: bool = True
@@ -104,8 +104,8 @@ class CategoryPricingRule:
             "id": self.id,
             "supplier_name": self.supplier_name,
             "supplier_category_url": self.supplier_category_url,
-            "pixatech_category_url": self.pixatech_category_url,
-            "pixatech_category_id": self.pixatech_category_id,
+            "shop_category_url": self.shop_category_url,
+            "shop_category_id": self.shop_category_id,
             "pricing_mode": self.pricing_mode,
             "margin_value": self.margin_value,
             "stock_ordering_validated": self.stock_ordering_validated,
@@ -204,8 +204,8 @@ class ScrapedCandidate:
     brand: Optional[str] = None
     attributes: Dict[str, Any] = field(default_factory=dict)
     variations: List[Dict[str, Any]] = field(default_factory=list)
-    pixatech_match_status: str = "new"  # new, existing, possible_duplicate, match_found
-    proposed_pixatech_price: Optional[float] = None
+    shop_match_status: str = "new"  # new, existing, possible_duplicate, match_found
+    proposed_shop_price: Optional[float] = None
     pricing_rule_applied: Optional[str] = None
     review_status: str = "ready"  # ready, needs_review, approved, rejected
     review_reasons: List[str] = field(default_factory=list)

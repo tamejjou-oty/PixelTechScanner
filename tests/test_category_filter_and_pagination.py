@@ -38,14 +38,14 @@ def test_db_manager(tmp_path):
     mgr.save_pricing_rule(CategoryPricingRule(
         supplier_name="SupplierA",
         supplier_category_url="https://suppliera.example/product-category/image-son/casques/",
-        pixatech_category_url="https://pixatech.ma/product-category/image-son/peripheriques/casques/",
+        shop_category_url="https://yourstore.example/product-category/image-son/peripheriques/casques/",
         pricing_mode="percentage",
         margin_value=20.0
     ))
     mgr.save_pricing_rule(CategoryPricingRule(
         supplier_name="SupplierA",
         supplier_category_url="https://suppliera.example/product-category/peripheriques/souris/",
-        pixatech_category_url="https://pixatech.ma/product-category/image-son/peripheriques/souris/",
+        shop_category_url="https://yourstore.example/product-category/image-son/peripheriques/souris/",
         pricing_mode="fixed",
         margin_value=50.0
     ))
@@ -59,10 +59,10 @@ def test_db_manager(tmp_path):
             title=f"Gaming Headset {i}",
             supplier_name="SupplierA",
             supplier_product_url=f"https://suppliera.example/product/headset-{i}/",
-            supplier_category_url="https://pixatech.ma/product-category/image-son/peripheriques/casques/",
-            pixatech_category_url="https://pixatech.ma/product-category/image-son/peripheriques/casques/",
+            supplier_category_url="https://yourstore.example/product-category/image-son/peripheriques/casques/",
+            shop_category_url="https://yourstore.example/product-category/image-son/peripheriques/casques/",
             last_supplier_price=200.0,
-            last_pixatech_price=240.0,
+            last_shop_price=240.0,
             last_availability="in_stock"
         ))
 
@@ -74,10 +74,10 @@ def test_db_manager(tmp_path):
             title=f"Gaming Mouse {i}",
             supplier_name="SupplierA",
             supplier_product_url=f"https://suppliera.example/product/mouse-{i}/",
-            supplier_category_url="https://pixatech.ma/product-category/image-son/peripheriques/souris/",
-            pixatech_category_url="https://pixatech.ma/product-category/image-son/peripheriques/souris/",
+            supplier_category_url="https://yourstore.example/product-category/image-son/peripheriques/souris/",
+            shop_category_url="https://yourstore.example/product-category/image-son/peripheriques/souris/",
             last_supplier_price=100.0,
-            last_pixatech_price=150.0,
+            last_shop_price=150.0,
             last_availability="in_stock"
         ))
 
@@ -103,20 +103,20 @@ def test_1_and_2_category_url_filtering_and_exclusion(test_db_manager):
     assert len(candidates) == 3
     for c in candidates:
         assert "Headset" in c.title
-        assert "casques" in c.pixatech_category_url.lower()
+        assert "casques" in c.shop_category_url.lower()
 
     # Verify Souris products are strictly excluded
     mouse_ids = [c.id for c in candidates if "Mouse" in c.title]
     assert len(mouse_ids) == 0
 
-    # 2. Filter by Pixatech Category URL for Souris
-    souris_pixa_url = "https://pixatech.ma/product-category/image-son/peripheriques/souris/"
+    # 2. Filter by YourBrand Category URL for Souris
+    souris_pixa_url = "https://yourstore.example/product-category/image-son/peripheriques/souris/"
     candidates_m = engine.load_tracked_candidates(category_url=souris_pixa_url)
 
     assert len(candidates_m) == 2
     for c in candidates_m:
         assert "Mouse" in c.title
-        assert "souris" in c.pixatech_category_url.lower()
+        assert "souris" in c.shop_category_url.lower()
 
     # Verify Casques products are strictly excluded
     headset_ids = [c.id for c in candidates_m if "Headset" in c.title]
@@ -170,7 +170,7 @@ def test_5_normal_multipage_pagination_terminates():
     Test 5:
     Normal pagination across multiple pages with X-WP-TotalPages terminates correctly.
     """
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
 
     pages_requested = []
 
@@ -209,7 +209,7 @@ def test_6_empty_final_page_terminates_correctly():
     Test 6:
     When a server returns an empty list [] on the next page, pagination terminates cleanly.
     """
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
 
     pages_requested = []
 
@@ -243,7 +243,7 @@ def test_7_repeated_identical_pages_cannot_cause_infinite_loop():
     If a buggy server or cache keeps returning the same page 1 data for every page requested,
     cycle detection immediately detects duplicate IDs and terminates pagination.
     """
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
 
     call_count = 0
 
@@ -277,7 +277,7 @@ def test_8_missing_or_incorrect_pagination_metadata_handled_safely():
     When headers are corrupted or absent, and server throws HTTP 400 on page > max,
     the client handles it safely without crashing.
     """
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
 
     def mock_get(url, auth, params, verify, timeout):
         p = params.get("page", 1)
@@ -367,7 +367,7 @@ def test_10_gui_remains_responsive_and_populates_instantly(qapp):
             "supplier_name": "SupplierA",
             "current_woo_price": 200.0 + i,
             "current_supplier_price": 180.0 + i,
-            "proposed_pixatech_price": 220.0 + i,
+            "proposed_shop_price": 220.0 + i,
             "current_woo_stock": "instock" if i % 2 == 0 else "outofstock",
             "supplier_stock": "in_stock",
             "required_woo_stock": "instock",

@@ -56,11 +56,11 @@ class DatabaseManager:
                 supplier_sku TEXT,
                 supplier_reference TEXT,
                 supplier_category_url TEXT,
-                pixatech_category_url TEXT,
-                pixatech_category_id INTEGER,
+                shop_category_url TEXT,
+                shop_category_id INTEGER,
                 pricing_rule_id INTEGER,
                 last_supplier_price REAL,
-                last_pixatech_price REAL,
+                last_shop_price REAL,
                 last_availability TEXT DEFAULT 'unknown',
                 last_scan_date TEXT,
                 tracking_status TEXT DEFAULT 'active',
@@ -83,8 +83,8 @@ class DatabaseManager:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 tracked_product_id INTEGER NOT NULL,
                 supplier_price REAL,
-                pixatech_price REAL,
-                proposed_pixatech_price REAL,
+                shop_price REAL,
+                proposed_shop_price REAL,
                 availability TEXT,
                 verification_timestamp TEXT NOT NULL,
                 supplier_page_status INTEGER DEFAULT 200,
@@ -105,15 +105,15 @@ class DatabaseManager:
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 supplier_name TEXT NOT NULL,
                 supplier_category_url TEXT NOT NULL,
-                pixatech_category_url TEXT NOT NULL,
-                pixatech_category_id INTEGER,
+                shop_category_url TEXT NOT NULL,
+                shop_category_id INTEGER,
                 pricing_mode TEXT NOT NULL, -- 'fixed' or 'percentage'
                 margin_value REAL NOT NULL,
                 stock_ordering_validated INTEGER DEFAULT 1,
                 is_active INTEGER DEFAULT 1,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
-                UNIQUE(supplier_name, supplier_category_url, pixatech_category_url)
+                UNIQUE(supplier_name, supplier_category_url, shop_category_url)
             );
             """)
 
@@ -167,14 +167,14 @@ class DatabaseManager:
                 now_str = datetime.now().isoformat()
                 cursor.execute("""
                 INSERT INTO category_pricing_rules (
-                    supplier_name, supplier_category_url, pixatech_category_url,
+                    supplier_name, supplier_category_url, shop_category_url,
                     pricing_mode, margin_value, stock_ordering_validated, is_active,
                     created_at, updated_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """, (
                     "SupplierA",
                     "https://suppliera.example/product-category/peripheriques/souris/",
-                    "https://pixatech.ma/product-category/image-son/peripheriques/souris/",
+                    "https://yourstore.example/product-category/image-son/peripheriques/souris/",
                     "fixed",
                     50.0,
                     1,
@@ -229,15 +229,15 @@ class DatabaseManager:
                 UPDATE tracked_products SET
                     woo_product_id = ?, woo_sku = ?, title = ?, supplier_name = ?,
                     supplier_sku = ?, supplier_reference = ?, supplier_category_url = ?,
-                    pixatech_category_url = ?, pixatech_category_id = ?, pricing_rule_id = ?,
-                    last_supplier_price = ?, last_pixatech_price = ?, last_availability = ?,
+                    shop_category_url = ?, shop_category_id = ?, pricing_rule_id = ?,
+                    last_supplier_price = ?, last_shop_price = ?, last_availability = ?,
                     last_scan_date = ?, tracking_status = ?, raw_data = ?, updated_at = ?
                 WHERE id = ?
                 """, (
                     product.woo_product_id, product.woo_sku, product.title, product.supplier_name,
                     product.supplier_sku, product.supplier_reference, product.supplier_category_url,
-                    product.pixatech_category_url, product.pixatech_category_id, product.pricing_rule_id,
-                    product.last_supplier_price, product.last_pixatech_price, product.last_availability,
+                    product.shop_category_url, product.shop_category_id, product.pricing_rule_id,
+                    product.last_supplier_price, product.last_shop_price, product.last_availability,
                     product.last_scan_date or now, product.tracking_status, product.raw_data, now,
                     product.id
                 ))
@@ -247,8 +247,8 @@ class DatabaseManager:
                 INSERT INTO tracked_products (
                     woo_product_id, woo_sku, title, supplier_name, supplier_product_url,
                     supplier_sku, supplier_reference, supplier_category_url,
-                    pixatech_category_url, pixatech_category_id, pricing_rule_id,
-                    last_supplier_price, last_pixatech_price, last_availability,
+                    shop_category_url, shop_category_id, pricing_rule_id,
+                    last_supplier_price, last_shop_price, last_availability,
                     last_scan_date, tracking_status, raw_data, created_at, updated_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(supplier_product_url) DO UPDATE SET
@@ -258,15 +258,15 @@ class DatabaseManager:
                     supplier_sku = COALESCE(excluded.supplier_sku, tracked_products.supplier_sku),
                     supplier_reference = COALESCE(excluded.supplier_reference, tracked_products.supplier_reference),
                     last_supplier_price = excluded.last_supplier_price,
-                    last_pixatech_price = COALESCE(excluded.last_pixatech_price, tracked_products.last_pixatech_price),
+                    last_shop_price = COALESCE(excluded.last_shop_price, tracked_products.last_shop_price),
                     last_availability = excluded.last_availability,
                     last_scan_date = excluded.last_scan_date,
                     updated_at = excluded.updated_at
                 """, (
                     product.woo_product_id, product.woo_sku, product.title, product.supplier_name,
                     product.supplier_product_url, product.supplier_sku, product.supplier_reference,
-                    product.supplier_category_url, product.pixatech_category_url, product.pixatech_category_id,
-                    product.pricing_rule_id, product.last_supplier_price, product.last_pixatech_price,
+                    product.supplier_category_url, product.shop_category_url, product.shop_category_id,
+                    product.pricing_rule_id, product.last_supplier_price, product.last_shop_price,
                     product.last_availability, product.last_scan_date or now, product.tracking_status,
                     product.raw_data, now, now
                 ))
@@ -317,13 +317,13 @@ class DatabaseManager:
             unique_urls = list(dict.fromkeys([u for u in category_urls if u]))
             if unique_urls:
                 placeholders = ",".join("?" for _ in unique_urls)
-                query += f" AND (supplier_category_url IN ({placeholders}) OR pixatech_category_url IN ({placeholders}))"
+                query += f" AND (supplier_category_url IN ({placeholders}) OR shop_category_url IN ({placeholders}))"
                 params.extend(unique_urls)
                 params.extend(unique_urls)
             else:
                 query += " AND 1=0"
         elif category_url:
-            query += " AND (supplier_category_url = ? OR pixatech_category_url = ?)"
+            query += " AND (supplier_category_url = ? OR shop_category_url = ?)"
             params.extend([category_url, category_url])
         if status and status != "all":
             query += " AND tracking_status = ?"
@@ -344,13 +344,13 @@ class DatabaseManager:
             cursor = conn.cursor()
             cursor.execute("""
             INSERT INTO price_stock_history (
-                tracked_product_id, supplier_price, pixatech_price,
-                proposed_pixatech_price, availability, verification_timestamp,
+                tracked_product_id, supplier_price, shop_price,
+                proposed_shop_price, availability, verification_timestamp,
                 supplier_page_status, scan_result, price_rule_used, operation_id
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
-                history.tracked_product_id, history.supplier_price, history.pixatech_price,
-                history.proposed_pixatech_price, history.availability,
+                history.tracked_product_id, history.supplier_price, history.shop_price,
+                history.proposed_shop_price, history.availability,
                 history.verification_timestamp or now, history.supplier_page_status,
                 history.scan_result, history.price_rule_used, history.operation_id
             ))
@@ -379,13 +379,13 @@ class DatabaseManager:
             if rule.id:
                 cursor.execute("""
                 UPDATE category_pricing_rules SET
-                    supplier_name = ?, supplier_category_url = ?, pixatech_category_url = ?,
-                    pixatech_category_id = ?, pricing_mode = ?, margin_value = ?,
+                    supplier_name = ?, supplier_category_url = ?, shop_category_url = ?,
+                    shop_category_id = ?, pricing_mode = ?, margin_value = ?,
                     stock_ordering_validated = ?, is_active = ?, updated_at = ?
                 WHERE id = ?
                 """, (
-                    rule.supplier_name, rule.supplier_category_url, rule.pixatech_category_url,
-                    rule.pixatech_category_id, rule.pricing_mode, rule.margin_value,
+                    rule.supplier_name, rule.supplier_category_url, rule.shop_category_url,
+                    rule.shop_category_id, rule.pricing_mode, rule.margin_value,
                     1 if rule.stock_ordering_validated else 0,
                     1 if rule.is_active else 0,
                     now, rule.id
@@ -394,20 +394,20 @@ class DatabaseManager:
             else:
                 cursor.execute("""
                 INSERT INTO category_pricing_rules (
-                    supplier_name, supplier_category_url, pixatech_category_url,
-                    pixatech_category_id, pricing_mode, margin_value,
+                    supplier_name, supplier_category_url, shop_category_url,
+                    shop_category_id, pricing_mode, margin_value,
                     stock_ordering_validated, is_active, created_at, updated_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                ON CONFLICT(supplier_name, supplier_category_url, pixatech_category_url) DO UPDATE SET
-                    pixatech_category_id = COALESCE(excluded.pixatech_category_id, category_pricing_rules.pixatech_category_id),
+                ON CONFLICT(supplier_name, supplier_category_url, shop_category_url) DO UPDATE SET
+                    shop_category_id = COALESCE(excluded.shop_category_id, category_pricing_rules.shop_category_id),
                     pricing_mode = excluded.pricing_mode,
                     margin_value = excluded.margin_value,
                     stock_ordering_validated = excluded.stock_ordering_validated,
                     is_active = excluded.is_active,
                     updated_at = excluded.updated_at
                 """, (
-                    rule.supplier_name, rule.supplier_category_url, rule.pixatech_category_url,
-                    rule.pixatech_category_id, rule.pricing_mode, rule.margin_value,
+                    rule.supplier_name, rule.supplier_category_url, rule.shop_category_url,
+                    rule.shop_category_id, rule.pricing_mode, rule.margin_value,
                     1 if rule.stock_ordering_validated else 0,
                     1 if rule.is_active else 0,
                     now, now
@@ -427,8 +427,8 @@ class DatabaseManager:
                     id=r["id"],
                     supplier_name=r["supplier_name"],
                     supplier_category_url=r["supplier_category_url"],
-                    pixatech_category_url=r["pixatech_category_url"],
-                    pixatech_category_id=r["pixatech_category_id"],
+                    shop_category_url=r["shop_category_url"],
+                    shop_category_id=r["shop_category_id"],
                     pricing_mode=r["pricing_mode"],
                     margin_value=r["margin_value"],
                     stock_ordering_validated=bool(r["stock_ordering_validated"]),
@@ -438,16 +438,16 @@ class DatabaseManager:
                 ))
             return rules
 
-    def find_matching_rule(self, supplier_name: str, supplier_category_url: Optional[str] = None, pixatech_category_url: Optional[str] = None) -> Optional[CategoryPricingRule]:
+    def find_matching_rule(self, supplier_name: str, supplier_category_url: Optional[str] = None, shop_category_url: Optional[str] = None) -> Optional[CategoryPricingRule]:
         """Finds the most specific active pricing rule."""
         rules = self.list_pricing_rules()
         active_rules = [r for r in rules if r.is_active and r.supplier_name.lower() == supplier_name.lower()]
 
         # Try exact match on both URLs
-        if supplier_category_url and pixatech_category_url:
+        if supplier_category_url and shop_category_url:
             for r in active_rules:
                 if r.supplier_category_url.rstrip("/") == supplier_category_url.rstrip("/") and \
-                   r.pixatech_category_url.rstrip("/") == pixatech_category_url.rstrip("/"):
+                   r.shop_category_url.rstrip("/") == shop_category_url.rstrip("/"):
                     return r
 
         # Try match on supplier category URL
@@ -456,10 +456,10 @@ class DatabaseManager:
                 if r.supplier_category_url.rstrip("/") == supplier_category_url.rstrip("/"):
                     return r
 
-        # Try match on Pixatech category URL
-        if pixatech_category_url:
+        # Try match on YourBrand category URL
+        if shop_category_url:
             for r in active_rules:
-                if r.pixatech_category_url.rstrip("/") == pixatech_category_url.rstrip("/"):
+                if r.shop_category_url.rstrip("/") == shop_category_url.rstrip("/"):
                     return r
 
         return None
@@ -653,11 +653,11 @@ class DatabaseManager:
             supplier_sku=row["supplier_sku"],
             supplier_reference=row["supplier_reference"],
             supplier_category_url=row["supplier_category_url"],
-            pixatech_category_url=row["pixatech_category_url"],
-            pixatech_category_id=row["pixatech_category_id"],
+            shop_category_url=row["shop_category_url"],
+            shop_category_id=row["shop_category_id"],
             pricing_rule_id=row["pricing_rule_id"],
             last_supplier_price=row["last_supplier_price"],
-            last_pixatech_price=row["last_pixatech_price"],
+            last_shop_price=row["last_shop_price"],
             last_availability=row["last_availability"],
             last_scan_date=row["last_scan_date"],
             tracking_status=row["tracking_status"],

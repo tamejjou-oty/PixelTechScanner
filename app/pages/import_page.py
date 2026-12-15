@@ -1,6 +1,6 @@
 """
 Import Products Page for PixelTech Scanner.
-Dedicated, independent workspace for discovering new supplier products, comparing with Pixatech,
+Dedicated, independent workspace for discovering new supplier products, comparing with YourBrand,
 reviewing details and cleaned descriptions, and importing approved products into WooCommerce.
 """
 
@@ -39,7 +39,7 @@ class ImportPage(QWidget):
         title_box = QVBoxLayout()
         title = QLabel("Import Products")
         title.setProperty("class", "pageHeaderTitle")
-        subtitle = QLabel("Discover new supplier products, compare with Pixatech store, and import approved items.")
+        subtitle = QLabel("Discover new supplier products, compare with YourBrand store, and import approved items.")
         subtitle.setProperty("class", "pageHeaderSubtitle")
         title_box.addWidget(title)
         title_box.addWidget(subtitle)
@@ -69,10 +69,10 @@ class ImportPage(QWidget):
         sup_url_box.addWidget(self.sup_url_edit)
         row1.addLayout(sup_url_box, 3)
 
-        # Pixatech Category URL
+        # YourBrand Category URL
         pixa_url_box = QVBoxLayout()
-        pixa_url_box.addWidget(QLabel("Pixatech Destination Category URL:"))
-        self.pixa_url_edit = QLineEdit("https://pixatech.ma/product-category/image-son/peripheriques/souris/")
+        pixa_url_box.addWidget(QLabel("YourBrand Destination Category URL:"))
+        self.pixa_url_edit = QLineEdit("https://yourstore.example/product-category/image-son/peripheriques/souris/")
         self.pixa_url_edit.textChanged.connect(self.update_rule_hint)
         pixa_url_box.addWidget(self.pixa_url_edit)
         row1.addLayout(pixa_url_box, 3)
@@ -176,7 +176,7 @@ class ImportPage(QWidget):
             supplier_price=100.0,
             supplier_name=sup_name,
             supplier_category_url=sup_url,
-            pixatech_category_url=pixa_url
+            shop_category_url=pixa_url
         )
         if rule:
             self.rule_hint_lbl.setText(f"✓ Pricing Rule: {rule.pricing_mode.title()} Margin ({rule.margin_value} {'MAD' if rule.pricing_mode == 'fixed' else '%'})")
@@ -219,7 +219,7 @@ class ImportPage(QWidget):
             import_engine.scan_and_compare,
             supplier_name=sup_name,
             supplier_category_url=sup_url,
-            pixatech_category_url=pixa_url,
+            shop_category_url=pixa_url,
             stop_on_rupture=self.chk_stop_rupture.isChecked()
         )
         self.worker.progress.connect(self.on_scan_progress)
@@ -269,7 +269,7 @@ class ImportPage(QWidget):
                 avail_item.setForeground(Qt.red)
             self.table.setItem(row, 3, avail_item)
 
-            prop_str = f"{cand.proposed_pixatech_price:.2f} MAD" if cand.proposed_pixatech_price else "Needs Review"
+            prop_str = f"{cand.proposed_shop_price:.2f} MAD" if cand.proposed_shop_price else "Needs Review"
             self.table.setItem(row, 4, QTableWidgetItem(prop_str))
 
             # Fiche Technique status

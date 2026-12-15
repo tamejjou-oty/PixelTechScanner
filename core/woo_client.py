@@ -13,7 +13,7 @@ from core.logging_manager import logger
 
 
 class WooCommerceClient:
-    """Manages secure communication with the Pixatech WooCommerce REST API."""
+    """Manages secure communication with the YourBrand WooCommerce REST API."""
 
     def __init__(
         self,
@@ -65,7 +65,7 @@ class WooCommerceClient:
                 data = resp.json()
                 env = data.get("environment", {})
                 info = {
-                    "site_title": env.get("site_title", "Pixatech Store"),
+                    "site_title": env.get("site_title", "YourBrand Store"),
                     "wc_version": env.get("version", "Unknown"),
                     "wp_version": env.get("wp_version", "Unknown"),
                 }
@@ -188,7 +188,7 @@ class WooCommerceClient:
 
     def resolve_category_by_url(self, category_url: str) -> Optional[Dict[str, Any]]:
         """
-        Resolves a Pixatech category URL (e.g. /product-category/image-son/peripheriques/souris/)
+        Resolves a YourBrand category URL (e.g. /product-category/image-son/peripheriques/souris/)
         to its verified WooCommerce category ID and hierarchy.
         
         Returns:
