@@ -1,6 +1,8 @@
 # PIXELTECH SCANNER — Production Windows Desktop Application
 
-**PixelTech Scanner** is a production-grade Windows 11 desktop application developed in Python (PySide6) for managing supplier product imports and continuous price/stock monitoring for the **YourBrand** WooCommerce store (`https://yourstore.example`).
+**PixelTech Scanner** is a production-grade Windows 11 desktop application developed in Python (PySide6) for managing supplier product imports and continuous price/stock monitoring for **your own** WooCommerce store.
+
+> **Make it yours:** in this project, **YourBrand** stands for your store's brand name, `yourstore.example` for your store's web address, and **SupplierA** / **SupplierB** for the suppliers you buy from. The app copies products from your suppliers into your WooCommerce store under your own brand, then keeps prices and stock in sync. Put your store address and WooCommerce keys in **Settings**, and add your suppliers in `config/suppliers.json` and the `suppliers/` folder.
 
 ---
 
