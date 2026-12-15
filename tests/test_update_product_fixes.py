@@ -92,7 +92,7 @@ def test_case_a_supplier_outofstock_woo_instock(mock_db, monkeypatch):
         supplier_name="SupplierA",
         supplier_product_url="https://suppliera.example/headset-a",
         last_supplier_price=250.0,
-        last_pixatech_price=300.0,
+        last_shop_price=300.0,
         last_availability="in_stock"
     )
 
@@ -158,7 +158,7 @@ def test_case_b_supplier_instock_woo_outofstock(mock_db, monkeypatch):
         supplier_name="SupplierA",
         supplier_product_url="https://suppliera.example/mouse-b",
         last_supplier_price=299.0,
-        last_pixatech_price=349.0,
+        last_shop_price=349.0,
         last_availability="out_of_stock"
     )
 
@@ -224,7 +224,7 @@ def test_case_c_supplier_instock_woo_onbackorder(mock_db, monkeypatch):
         supplier_name="SupplierA",
         supplier_product_url="https://suppliera.example/kb-c",
         last_supplier_price=399.0,
-        last_pixatech_price=450.0,
+        last_shop_price=450.0,
         last_availability="on_backorder"
     )
 
@@ -287,9 +287,9 @@ def test_both_price_and_stock_change_required(mock_db, monkeypatch):
         supplier_name="SupplierA",
         supplier_product_url="https://suppliera.example/mouse-both",
         supplier_category_url="https://suppliera.example/product-category/peripheriques/souris/",
-        pixatech_category_url="https://pixatech.ma/product-category/image-son/peripheriques/souris/",
+        shop_category_url="https://yourstore.example/product-category/image-son/peripheriques/souris/",
         last_supplier_price=200.0,
-        last_pixatech_price=250.0,
+        last_shop_price=250.0,
         last_availability="in_stock"
     )
 
@@ -335,7 +335,7 @@ def test_no_update_required(mock_db, monkeypatch):
         supplier_name="SupplierA",
         supplier_product_url="https://suppliera.example/mouse-unchanged",
         last_supplier_price=239.0,
-        last_pixatech_price=289.0,
+        last_shop_price=289.0,
         last_availability="in_stock"
     )
 
@@ -373,7 +373,7 @@ def test_supplier_data_unavailable(mock_db, monkeypatch):
         supplier_name="SupplierA",
         supplier_product_url="https://suppliera.example/mouse-404",
         last_supplier_price=239.0,
-        last_pixatech_price=289.0,
+        last_shop_price=289.0,
         last_availability="in_stock"
     )
 
@@ -414,7 +414,7 @@ def test_failed_woocommerce_update_handling(mock_db):
         "tracked_product": tp,
         "title": tp.title,
         "woo_product_id": 1007,
-        "proposed_pixatech_price": 299.0,
+        "proposed_shop_price": 299.0,
         "price_change_required": True,
         "required_woo_stock": "instock",
         "selected": True
@@ -456,7 +456,7 @@ def test_update_page_table_13_columns_and_red_highlighting():
             "supplier_name": "SupplierA",
             "current_woo_price": 200.0,
             "current_supplier_price": 200.0,
-            "proposed_pixatech_price": 250.0,
+            "proposed_shop_price": 250.0,
             "current_woo_stock": "instock",
             "supplier_stock": "out_of_stock",
             "required_woo_stock": "outofstock",
@@ -477,7 +477,7 @@ def test_update_page_table_13_columns_and_red_highlighting():
             "supplier_name": "SupplierA",
             "current_woo_price": 250.0,
             "current_supplier_price": 200.0,
-            "proposed_pixatech_price": 250.0,
+            "proposed_shop_price": 250.0,
             "current_woo_stock": "instock",
             "supplier_stock": "in_stock",
             "required_woo_stock": "instock",
@@ -552,7 +552,7 @@ def test_unknown_supplier_stock_does_not_modify_woo_stock(mock_db, monkeypatch):
         supplier_name="SupplierA",
         supplier_product_url="https://suppliera.example/unknown-stock",
         last_supplier_price=200.0,
-        last_pixatech_price=299.0,
+        last_shop_price=299.0,
         last_availability="in_stock"
     )
 
@@ -591,7 +591,7 @@ def test_preserve_manage_stock_setting(monkeypatch):
     manage_stock by injecting 'manage_stock: false' into the WooCommerce update payload.
     Existing manage_stock settings (True or False) must be preserved.
     """
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
     captured_json = None
 
     mock_resp = MagicMock()

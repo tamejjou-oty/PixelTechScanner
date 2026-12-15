@@ -142,7 +142,7 @@ class SEOGenerator:
     def generate_seo_title(self, candidate: ScrapedCandidate) -> str:
         """
         Generates a clean, readable SEO Title optimized for Google and Yoast (50-60 chars, max 65).
-        Format: [Clean Product Title] – [Product Type] | Pixatech
+        Format: [Clean Product Title] – [Product Type] | YourBrand
         """
         title = candidate.title.strip()
         prod_type = self._get_product_type(candidate)
@@ -154,22 +154,22 @@ class SEOGenerator:
 
         # Check if product type is already in clean_title
         if short_type.lower() in clean_title.lower():
-            seo_title = f"{clean_title} | Pixatech"
+            seo_title = f"{clean_title} | YourBrand"
         else:
-            seo_title = f"{clean_title} – {prod_type} | Pixatech"
+            seo_title = f"{clean_title} – {prod_type} | YourBrand"
 
         # If too long, drop product type suffix
         if len(seo_title) > 65:
-            seo_title = f"{clean_title} | Pixatech"
+            seo_title = f"{clean_title} | YourBrand"
 
         # If still too long, shorten title sensibly
         if len(seo_title) > 65:
             brand = (candidate.brand or "").strip()
             model = self._extract_short_model(candidate)
             if brand and model:
-                seo_title = f"{brand} {model} – {prod_type} | Pixatech"
+                seo_title = f"{brand} {model} – {prod_type} | YourBrand"
             if len(seo_title) > 65:
-                seo_title = seo_title[:62].rstrip(" ,.-") + " | Pixatech"
+                seo_title = seo_title[:62].rstrip(" ,.-") + " | YourBrand"
 
         logger.info(f"[SEOGenerator] Generated SEO Title ({len(seo_title)} chars): '{seo_title}'")
         return seo_title
@@ -246,9 +246,9 @@ class SEOGenerator:
 
         # Draft description targeting 140–155 characters as complete sentences
         if specs_summary:
-            base_sentence = f"Achetez {noun} {display_title} chez Pixatech au Maroc : {specs_summary}."
+            base_sentence = f"Achetez {noun} {display_title} chez YourBrand au Maroc : {specs_summary}."
         else:
-            base_sentence = f"Découvrez {noun} {display_title} au meilleur prix chez Pixatech au Maroc."
+            base_sentence = f"Découvrez {noun} {display_title} au meilleur prix chez YourBrand au Maroc."
 
         # Closing sentence to achieve optimal SERP snippet length
         closing_options = [
@@ -304,10 +304,10 @@ class SEOGenerator:
         image_title = f"{short_name} - Photo {index}"
 
         # 3. Image Caption (clean and informative)
-        caption = f"{short_name} disponible chez Pixatech" if short_name else ""
+        caption = f"{short_name} disponible chez YourBrand" if short_name else ""
 
         # 4. Image Description (factual product description)
-        description = f"Photo officielle du produit {candidate.title} au Maroc chez Pixatech."
+        description = f"Photo officielle du produit {candidate.title} au Maroc chez YourBrand."
 
         # Clean all supplier references
         alt_text, _ = self.cleaner.clean_description(alt_text)

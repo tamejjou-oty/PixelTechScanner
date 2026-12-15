@@ -4,8 +4,8 @@
 #define MyAppName "PixelTech Scanner"
 #define MyAppEdition "Personal Edition"
 #define MyAppVersion "2.0.0"
-#define MyAppPublisher "Pixatech"
-#define MyAppURL "https://pixatech.ma"
+#define MyAppPublisher "YourBrand"
+#define MyAppURL "https://yourstore.example"
 #define MyAppExeName "PixelTechScanner.exe"
 
 [Setup]

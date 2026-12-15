@@ -74,7 +74,7 @@ class ProductPreviewDialog(QDialog):
 
         add_summary_item("SUPPLIER", self.candidate.supplier_name)
         add_summary_item("SUPPLIER PRICE", f"{self.candidate.supplier_price:.2f} MAD" if self.candidate.supplier_price else "N/A")
-        add_summary_item("PROPOSED PRICE", f"{self.candidate.proposed_pixatech_price:.2f} MAD" if self.candidate.proposed_pixatech_price else "Needs Rule", COLOR_PRIMARY)
+        add_summary_item("PROPOSED PRICE", f"{self.candidate.proposed_shop_price:.2f} MAD" if self.candidate.proposed_shop_price else "Needs Rule", COLOR_PRIMARY)
         add_summary_item("AVAILABILITY", self.candidate.availability.replace("_", " ").title(), COLOR_SUCCESS if self.candidate.availability == "in_stock" else COLOR_DANGER)
         woo_stock_mapped = "instock" if self.candidate.availability == "in_stock" else "outofstock"
         add_summary_item("WOO STOCK", woo_stock_mapped, COLOR_SUCCESS if woo_stock_mapped == "instock" else COLOR_DANGER)
@@ -202,7 +202,7 @@ class ProductPreviewDialog(QDialog):
         <b>Destination Category Name:</b> {self.candidate.destination_category_name or 'Souris'}<br>
         <b>Supplier Product URL:</b> <a href="{self.candidate.supplier_product_url}">{self.candidate.supplier_product_url}</a><br>
         <b>Pricing Rule Applied:</b> {self.candidate.pricing_rule_applied or 'None'}<br>
-        <b>Match Status:</b> {self.candidate.pixatech_match_status}<br>
+        <b>Match Status:</b> {self.candidate.shop_match_status}<br>
         <hr>
         <b>Review Warnings / Reasons:</b><br>
         """

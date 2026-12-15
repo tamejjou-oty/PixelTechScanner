@@ -71,7 +71,7 @@ class TrackedProductsPage(QWidget):
         self.table.setColumnCount(9)
         self.table.setHorizontalHeaderLabels([
             "ID", "Title", "Woo ID", "SKU", "Supplier", "Reference",
-            "Supplier Price", "Pixatech Price", "Availability"
+            "Supplier Price", "YourBrand Price", "Availability"
         ])
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self.table.setAlternatingRowColors(True)
@@ -138,7 +138,7 @@ class TrackedProductsPage(QWidget):
             sup_price_str = f"{p.last_supplier_price:.2f} MAD" if p.last_supplier_price else "-"
             self.table.setItem(row, 6, QTableWidgetItem(sup_price_str))
 
-            pix_price_str = f"{p.last_pixatech_price:.2f} MAD" if p.last_pixatech_price else "-"
+            pix_price_str = f"{p.last_shop_price:.2f} MAD" if p.last_shop_price else "-"
             self.table.setItem(row, 7, QTableWidgetItem(pix_price_str))
 
             avail_item = QTableWidgetItem((p.last_availability or "unknown").replace("_", " ").title())
@@ -170,7 +170,7 @@ class TrackedProductsPage(QWidget):
         hist_table = QTableWidget()
         hist_table.setColumnCount(6)
         hist_table.setHorizontalHeaderLabels([
-            "Timestamp", "Supplier Price", "Pixatech Price", "Availability", "Result", "Rule Used"
+            "Timestamp", "Supplier Price", "YourBrand Price", "Availability", "Result", "Rule Used"
         ])
         hist_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         hist_table.setRowCount(len(history))
@@ -178,7 +178,7 @@ class TrackedProductsPage(QWidget):
         for r, h in enumerate(history):
             hist_table.setItem(r, 0, QTableWidgetItem(str(h["verification_timestamp"]).replace("T", " ")[:19]))
             hist_table.setItem(r, 1, QTableWidgetItem(f"{h['supplier_price']:.2f} MAD" if h.get("supplier_price") else "-"))
-            hist_table.setItem(r, 2, QTableWidgetItem(f"{h['pixatech_price']:.2f} MAD" if h.get("pixatech_price") else "-"))
+            hist_table.setItem(r, 2, QTableWidgetItem(f"{h['shop_price']:.2f} MAD" if h.get("shop_price") else "-"))
             hist_table.setItem(r, 3, QTableWidgetItem(str(h.get("availability") or "-")))
             hist_table.setItem(r, 4, QTableWidgetItem(str(h.get("scan_result") or "-")))
             hist_table.setItem(r, 5, QTableWidgetItem(str(h.get("price_rule_used") or "-")))

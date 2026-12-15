@@ -25,7 +25,7 @@ def workflow_db():
     db.save_pricing_rule(CategoryPricingRule(
         supplier_name="SupplierA",
         supplier_category_url="https://suppliera.example/product-category/peripheriques/souris/",
-        pixatech_category_url="https://pixatech.ma/product-category/image-son/peripheriques/souris/",
+        shop_category_url="https://yourstore.example/product-category/image-son/peripheriques/souris/",
         pricing_mode="fixed",
         margin_value=50.0,
         is_active=True
@@ -69,14 +69,14 @@ def test_end_to_end_import_workflow(workflow_db):
             supplier_reference="4711377245920",
             description="Achetez chez SupplierA cette souris de haute précision.",
             selected=True,
-            destination_category_url="https://pixatech.ma/product-category/image-son/peripheriques/souris/",
+            destination_category_url="https://yourstore.example/product-category/image-son/peripheriques/souris/",
             destination_category_id=45
         )
 
         # 2. Extract & clean description
         detailed = import_eng.extract_candidate_details(cand)
-        assert "Achetez chez Pixatech" in detailed.cleaned_description
-        assert detailed.proposed_pixatech_price == 289.0  # 239 + 50 MAD
+        assert "Achetez chez YourBrand" in detailed.cleaned_description
+        assert detailed.proposed_shop_price == 289.0  # 239 + 50 MAD
 
         # 3. User approves import
         imported, failed, errors, op_id = import_eng.import_approved_candidates([detailed], user_approved=True)
@@ -87,7 +87,7 @@ def test_end_to_end_import_workflow(workflow_db):
         tracked = workflow_db.get_tracked_product_by_url("https://suppliera.example/product/msi-versa-300-wireless/")
         assert tracked is not None
         assert tracked.woo_product_id == 9991
-        assert tracked.last_pixatech_price == 289.0
+        assert tracked.last_shop_price == 289.0
         assert tracked.last_supplier_price == 239.0
 
         # 5. Duplicate check for same URL should now detect it
@@ -116,9 +116,9 @@ def test_end_to_end_update_workflow(workflow_db):
         supplier_name="SupplierA",
         supplier_product_url="https://suppliera.example/product/redragon-m916-lit-1k-wireless/",
         supplier_category_url="https://suppliera.example/product-category/peripheriques/souris/",
-        pixatech_category_url="https://pixatech.ma/product-category/image-son/peripheriques/souris/",
+        shop_category_url="https://yourstore.example/product-category/image-son/peripheriques/souris/",
         last_supplier_price=199.0,
-        last_pixatech_price=249.0,
+        last_shop_price=249.0,
         last_availability="in_stock"
     )
     tp_id = workflow_db.save_tracked_product(tp)
@@ -135,7 +135,7 @@ def test_end_to_end_update_workflow(workflow_db):
     assert len(results) == 1
     res = results[0]
     assert res["current_supplier_price"] == 219.0
-    assert res["proposed_pixatech_price"] == 269.0  # 219 + 50 MAD
+    assert res["proposed_shop_price"] == 269.0  # 219 + 50 MAD
     assert res["price_diff"] == 20.0
     assert res["review_status"] == "change_detected"
 
@@ -148,4 +148,4 @@ def test_end_to_end_update_workflow(workflow_db):
     # 4. Check that SQLite tracked product was updated
     updated_tp = workflow_db.get_tracked_product_by_woo_id(8881)
     assert updated_tp.last_supplier_price == 219.0
-    assert updated_tp.last_pixatech_price == 269.0
+    assert updated_tp.last_shop_price == 269.0

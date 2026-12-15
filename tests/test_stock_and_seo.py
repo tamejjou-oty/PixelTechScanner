@@ -7,7 +7,7 @@ Verifies:
    - Disponible sur commande -> on_backorder -> outofstock (never instock)
    - Missing / Unknown -> outofstock (never assumes instock)
 2. Yoast SEO Focus Keyphrase generation (2-4 words, cross-category).
-3. SEO Title generation (50-65 characters, Pixatech branding, clean).
+3. SEO Title generation (50-65 characters, YourBrand branding, clean).
 4. Meta Description generation (140-158 characters, French, complete sentences, verified specs).
 5. WordPress Image Attachment Metadata generation (Alt text, Title, Caption, Description).
 6. Heading structure normalization (demoting <h1> to <h2>).
@@ -39,7 +39,7 @@ def test_stock_mapping_in_stock():
         supplier_name="SupplierA",
         supplier_product_url="https://suppliera.example/produit/redragon-m816",
         supplier_price=299.0,
-        proposed_pixatech_price=349.0,
+        proposed_shop_price=349.0,
         destination_category_id=74,
         destination_category_name="Souris Gamer",
         availability="in_stock",
@@ -78,7 +78,7 @@ def test_stock_mapping_out_of_stock():
         supplier_name="SupplierA",
         supplier_product_url="https://suppliera.example/produit/razer-blackshark-v2x",
         supplier_price=450.0,
-        proposed_pixatech_price=520.0,
+        proposed_shop_price=520.0,
         destination_category_id=85,
         destination_category_name="Casque Gamer",
         availability="out_of_stock",
@@ -113,7 +113,7 @@ def test_stock_mapping_out_of_stock():
 def test_stock_mapping_disponible_sur_commande():
     """
     Verifies that 'sur commande' / 'on_backorder' products are classified as 'outofstock'
-    in WooCommerce to protect Pixatech from advertising unverified backorder stock.
+    in WooCommerce to protect YourBrand from advertising unverified backorder stock.
     """
     for backorder_status in ["on_backorder", "sur_commande", "disponible_sur_commande"]:
         cand = ScrapedCandidate(
@@ -121,7 +121,7 @@ def test_stock_mapping_disponible_sur_commande():
             supplier_name="SupplierA",
             supplier_product_url="https://suppliera.example/produit/logitech-g-pro-x",
             supplier_price=1200.0,
-            proposed_pixatech_price=1350.0,
+            proposed_shop_price=1350.0,
             destination_category_id=74,
             destination_category_name="Souris Gamer",
             availability=backorder_status,
@@ -161,7 +161,7 @@ def test_stock_mapping_unknown_or_missing():
             supplier_name="SupplierA",
             supplier_product_url="https://suppliera.example/produit/mystery-keyboard",
             supplier_price=300.0,
-            proposed_pixatech_price=350.0,
+            proposed_shop_price=350.0,
             destination_category_id=75,
             destination_category_name="Clavier Gamer",
             availability=unknown_status,
@@ -356,13 +356,13 @@ def test_focus_keyphrase_rules_across_categories():
 
 
 # ---------------------------------------------------------------------------
-# 4. SEO TITLE GENERATION RULES (50-65 CHARS, PIXATECH BRANDING)
+# 4. SEO TITLE GENERATION RULES (50-65 CHARS, YOUR STORE BRANDING)
 # ---------------------------------------------------------------------------
 
 def test_seo_title_generation_rules():
     """
     Verifies that generate_seo_title produces clean, readable titles
-    strictly within length limits and with Pixatech branding.
+    strictly within length limits and with YourBrand branding.
     """
     seo = SEOGenerator()
 
@@ -375,7 +375,7 @@ def test_seo_title_generation_rules():
     )
     seo_title = seo.generate_seo_title(cand)
     assert 40 <= len(seo_title) <= 65
-    assert "Pixatech" in seo_title
+    assert "YourBrand" in seo_title
     assert "Redragon M816" in seo_title
 
     # Competitor name cleaned
@@ -388,7 +388,7 @@ def test_seo_title_generation_rules():
     )
     seo_title_comp = seo.generate_seo_title(cand_comp)
     assert "SupplierA" not in seo_title_comp
-    assert "Pixatech" in seo_title_comp
+    assert "YourBrand" in seo_title_comp
     assert len(seo_title_comp) <= 65
 
 
@@ -420,7 +420,7 @@ def test_meta_description_generation_rules():
     assert 135 <= len(meta) <= 158
     assert meta.endswith(".")
     assert "..." not in meta
-    assert "Pixatech" in meta
+    assert "YourBrand" in meta
     assert "Maroc" in meta
     assert "8000 DPI" in meta or "optique" in meta or "sans fil" in meta
 
@@ -448,7 +448,7 @@ def test_image_metadata_generation():
     assert main_meta["src"] == "https://example.com/img1.jpg"
     assert "Vue principale" in main_meta["alt"]
     assert "Redragon M816" in main_meta["name"]
-    assert "Pixatech" in main_meta["caption"]
+    assert "YourBrand" in main_meta["caption"]
     assert "Maroc" in main_meta["description"]
 
     gallery_meta = seo.generate_image_metadata(cand, "https://example.com/img2.jpg", is_main=False, index=2)
@@ -503,8 +503,8 @@ def test_woo_persistence_verification_stock_and_seo():
         "images": [{"src": "http://img.jpg"}],
         "meta_data": [
             {"key": "_yoast_wpseo_focuskw", "value": "MSI VERSA 300 Souris"},
-            {"key": "_yoast_wpseo_title", "value": "MSI VERSA 300 Wireless – Souris Gamer | Pixatech"},
-            {"key": "_yoast_wpseo_metadesc", "value": "Découvrez la souris MSI VERSA 300 chez Pixatech au Maroc."}
+            {"key": "_yoast_wpseo_title", "value": "MSI VERSA 300 Wireless – Souris Gamer | YourBrand"},
+            {"key": "_yoast_wpseo_metadesc", "value": "Découvrez la souris MSI VERSA 300 chez YourBrand au Maroc."}
         ]
     }
 
@@ -517,8 +517,8 @@ def test_woo_persistence_verification_stock_and_seo():
         "images": [{"id": 999, "src": "http://img.jpg"}],
         "meta_data": [
             {"key": "_yoast_wpseo_focuskw", "value": "MSI VERSA 300 Souris"},
-            {"key": "_yoast_wpseo_title", "value": "MSI VERSA 300 Wireless – Souris Gamer | Pixatech"},
-            {"key": "_yoast_wpseo_metadesc", "value": "Découvrez la souris MSI VERSA 300 chez Pixatech au Maroc."}
+            {"key": "_yoast_wpseo_title", "value": "MSI VERSA 300 Wireless – Souris Gamer | YourBrand"},
+            {"key": "_yoast_wpseo_metadesc", "value": "Découvrez la souris MSI VERSA 300 chez YourBrand au Maroc."}
         ]
     }
     woo.get_product_by_id = MagicMock(return_value=read_back_ok)
@@ -566,21 +566,21 @@ def test_product_preview_dialog_stock_and_seo():
         destination_category_name="Souris Gamer",
         destination_category_id=74,
         availability="in_stock",
-        seo_title="Original SEO Title – Souris Gamer | Pixatech",
+        seo_title="Original SEO Title – Souris Gamer | YourBrand",
         focus_keyphrase="Redragon M816 Wireless",
-        meta_description="Achetez la souris Redragon M816 chez Pixatech au Maroc avec livraison rapide."
+        meta_description="Achetez la souris Redragon M816 chez YourBrand au Maroc avec livraison rapide."
     )
 
     dialog = ProductPreviewDialog(cand)
 
     # 1. Verify SEO Title is loaded in line edit
-    assert dialog.seo_title_edit.text() == "Original SEO Title – Souris Gamer | Pixatech"
+    assert dialog.seo_title_edit.text() == "Original SEO Title – Souris Gamer | YourBrand"
 
     # 2. Simulate user editing SEO Title in the dialog
-    dialog.seo_title_edit.setText("Custom User Modified SEO Title | Pixatech")
+    dialog.seo_title_edit.setText("Custom User Modified SEO Title | YourBrand")
     dialog.approve_product()
 
     # 3. Verify candidate received updated SEO Title
-    assert cand.seo_title == "Custom User Modified SEO Title | Pixatech"
+    assert cand.seo_title == "Custom User Modified SEO Title | YourBrand"
     assert cand.review_status == "approved"
     assert cand.selected is True

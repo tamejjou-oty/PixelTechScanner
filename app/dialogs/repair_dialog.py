@@ -61,7 +61,7 @@ class RepairProductDialog(QDialog):
         id_row.addWidget(self.woo_id_edit, 1)
 
         id_row.addWidget(QLabel("Destination Category URL:"))
-        self.cat_url_edit = QLineEdit("https://pixatech.ma/product-category/image-son/peripheriques/souris/")
+        self.cat_url_edit = QLineEdit("https://yourstore.example/product-category/image-son/peripheriques/souris/")
         id_row.addWidget(self.cat_url_edit, 3)
 
         self.btn_fetch_preview = QPushButton(" Fetch Correction Preview")

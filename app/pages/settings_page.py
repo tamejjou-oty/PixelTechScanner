@@ -72,7 +72,7 @@ class SettingsPage(QWidget):
 
         wf_layout.addWidget(QLabel("Store URL:"))
         self.store_url_edit = QLineEdit()
-        self.store_url_edit.setPlaceholderText("https://pixatech.ma")
+        self.store_url_edit.setPlaceholderText("https://yourstore.example")
         wf_layout.addWidget(self.store_url_edit)
 
         key_row = QHBoxLayout()
@@ -167,7 +167,7 @@ class SettingsPage(QWidget):
         df_layout.addWidget(df_title)
 
         df_layout.addWidget(QLabel("Target Store Name (Destination identity):"))
-        self.target_name_edit = QLineEdit("Pixatech")
+        self.target_name_edit = QLineEdit("YourBrand")
         df_layout.addWidget(self.target_name_edit)
 
         df_layout.addWidget(QLabel("Suppliers / Competitor Names to Replace (comma-separated):"))
@@ -230,7 +230,7 @@ class SettingsPage(QWidget):
                 data = json.load(f)
 
             woo = data.get("woocommerce", {})
-            self.store_url_edit.setText(woo.get("store_url", "https://pixatech.ma"))
+            self.store_url_edit.setText(woo.get("store_url", "https://yourstore.example"))
             self.ck_edit.setText(woo.get("consumer_key", ""))
             self.cs_edit.setText(woo.get("consumer_secret", ""))
             self.chk_verify_ssl.setChecked(woo.get("verify_ssl", True))
@@ -245,7 +245,7 @@ class SettingsPage(QWidget):
             self.chk_review_update.setChecked(safety.get("review_before_update", True))
 
             rep = data.get("replacements", {})
-            self.target_name_edit.setText(rep.get("target_company", "Pixatech"))
+            self.target_name_edit.setText(rep.get("target_company", "YourBrand"))
             sup_list = rep.get("suppliers_to_replace", ["SupplierA", "SupplierB"])
             self.suppliers_replace_edit.setText(", ".join(sup_list))
 
@@ -335,7 +335,7 @@ class SettingsPage(QWidget):
         if success:
             self.woo_status_lbl.setText(f"✓ {msg}")
             self.woo_status_lbl.setStyleSheet(f"color: {COLOR_SUCCESS}; font-weight: 600;")
-            QMessageBox.information(self, "Connection Successful", f"Connected successfully to Pixatech store!\n{msg}")
+            QMessageBox.information(self, "Connection Successful", f"Connected successfully to YourBrand store!\n{msg}")
         else:
             self.woo_status_lbl.setText(f"✕ {msg}")
             self.woo_status_lbl.setStyleSheet(f"color: {COLOR_DANGER}; font-weight: 600;")

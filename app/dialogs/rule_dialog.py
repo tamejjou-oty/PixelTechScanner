@@ -43,12 +43,12 @@ class CategoryRuleDialog(QDialog):
             self.sup_url_edit.setText(self.rule.supplier_category_url)
         layout.addWidget(self.sup_url_edit)
 
-        # Pixatech Category URL
-        layout.addWidget(QLabel("Pixatech Category URL:"))
+        # YourBrand Category URL
+        layout.addWidget(QLabel("YourBrand Category URL:"))
         self.pixa_url_edit = QLineEdit()
-        self.pixa_url_edit.setPlaceholderText("https://pixatech.ma/product-category/...")
+        self.pixa_url_edit.setPlaceholderText("https://yourstore.example/product-category/...")
         if self.rule:
-            self.pixa_url_edit.setText(self.rule.pixatech_category_url)
+            self.pixa_url_edit.setText(self.rule.shop_category_url)
         layout.addWidget(self.pixa_url_edit)
 
         # Mode and Margin Row
@@ -108,13 +108,13 @@ class CategoryRuleDialog(QDialog):
         pixa_url = self.pixa_url_edit.text().strip()
 
         if not sup_url or not pixa_url:
-            QMessageBox.warning(self, "Validation Error", "Supplier Category URL and Pixatech Category URL are required.")
+            QMessageBox.warning(self, "Validation Error", "Supplier Category URL and YourBrand Category URL are required.")
             return
 
         rule_to_save = self.rule or CategoryPricingRule()
         rule_to_save.supplier_name = self.supplier_combo.currentText()
         rule_to_save.supplier_category_url = sup_url
-        rule_to_save.pixatech_category_url = pixa_url
+        rule_to_save.shop_category_url = pixa_url
         rule_to_save.pricing_mode = self.mode_combo.currentData()
         rule_to_save.margin_value = self.margin_spin.value()
         rule_to_save.stock_ordering_validated = self.chk_stock_order.isChecked()

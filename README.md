@@ -1,6 +1,6 @@
 # PIXELTECH SCANNER — Production Windows Desktop Application
 
-**PixelTech Scanner** is a production-grade Windows 11 desktop application developed in Python (PySide6) for managing supplier product imports and continuous price/stock monitoring for the **Pixatech** WooCommerce store (`https://pixatech.ma`).
+**PixelTech Scanner** is a production-grade Windows 11 desktop application developed in Python (PySide6) for managing supplier product imports and continuous price/stock monitoring for the **YourBrand** WooCommerce store (`https://yourstore.example`).
 
 ---
 
@@ -10,7 +10,7 @@
 - **Critical Stock Ordering Rule Optimization**: High-performance category scanning that stops upon identifying the first positively confirmed *Rupture de stock* product (since target stores list in-stock products first). Strictly rejects stopping on unknown or error states.
 - **Two Independent Workflows**: Completely separated **Import Products** and **Update Products** workspaces.
 - **Duplicate Protection**: Multi-vector duplicate detection comparing supplier URLs, supplier SKUs, supplier references, WooCommerce SKUs, and normalized product titles.
-- **Brand Protection & Description Cleaning**: Safe word-boundary replacement of competitor names (SupplierA, SupplierB) with Pixatech while strictly preserving brand names, model numbers, hardware standards, and HTML structure.
+- **Brand Protection & Description Cleaning**: Safe word-boundary replacement of competitor names (SupplierA, SupplierB) with YourBrand while strictly preserving brand names, model numbers, hardware standards, and HTML structure.
 - **Category-Specific Pricing Engine**: Supports Fixed MAD Margin (such as the approved +50 MAD rule for the Souris category) and Percentage Margins, with rule priority based on specificity.
 - **WooCommerce REST API Client**: Secure read-only querying and strictly user-approved product creation and price updating. Never executes destructive delete operations.
 - **Persistent SQLite Database**: Robust SQLite database storing tracked products, historical verification snapshots, category mappings, review queues, and traceable operational audit logs.
@@ -151,7 +151,7 @@ D:\PixelTechScanner\dist\PixelTechScanner\PixelTechScanner.exe
 1. **Navigate to "Import Products"** in the sidebar.
 2. Select the supplier (**SupplierA** or **SupplierB**).
 3. Enter the **Supplier Category URL** (e.g. `https://suppliera.example/product-category/peripheriques/souris/`).
-4. Enter the **Pixatech Destination Category URL** (e.g. `https://pixatech.ma/product-category/image-son/peripheriques/souris/`).
+4. Enter the **YourBrand Destination Category URL** (e.g. `https://yourstore.example/product-category/image-son/peripheriques/souris/`).
 5. The interface verifies the applicable pricing rule (e.g., `+50.00 MAD Fixed Margin`).
 6. Click **"Scan Supplier Category"**:
    - The scanner visits pages with pagination.
@@ -202,15 +202,15 @@ In target supplier categories (such as SupplierA), products are strictly ordered
 Pricing rules are managed under the **Category & Pricing Rules** page.
 
 ### Supported Modes:
-- **Fixed MAD Margin**: `Pixatech Price = Supplier Price + Fixed Margin`
+- **Fixed MAD Margin**: `YourBrand Price = Supplier Price + Fixed Margin`
   - *Example*: Supplier price `239.00 MAD` + Fixed Margin `50.00 MAD` = **`289.00 MAD`**.
-- **Percentage Margin**: `Pixatech Price = Supplier Price × (1 + Percentage / 100)`
+- **Percentage Margin**: `YourBrand Price = Supplier Price × (1 + Percentage / 100)`
   - *Example*: Supplier price `200.00 MAD` + `20%` = **`240.00 MAD`**.
 
 ### Approved Souris Rule:
 - **Supplier**: SupplierA
 - **Supplier URL**: `https://suppliera.example/product-category/peripheriques/souris/`
-- **Pixatech URL**: `https://pixatech.ma/product-category/image-son/peripheriques/souris/`
+- **YourBrand URL**: `https://yourstore.example/product-category/image-son/peripheriques/souris/`
 - **Mode**: Fixed MAD Margin
 - **Margin**: **50.00 MAD**
 - **Scope**: Strictly applied to the Souris category only.
@@ -221,8 +221,8 @@ Pricing rules are managed under the **Category & Pricing Rules** page.
 
 The description cleaner scans extracted HTML descriptions before import:
 - Uses regex word-boundary matching (`\b(SupplierA|Supplier A|SupplierB|Supplier B)\b`) with case-insensitive matching.
-- Replaces competitor store identity with **Pixatech**.
-- Replaces domains (e.g. `suppliera.example` -> `pixatech.ma`).
+- Replaces competitor store identity with **YourBrand**.
+- Replaces domains (e.g. `suppliera.example` -> `yourstore.example`).
 - Strictly preserves brand names (MSI, Logitech, Razer), model numbers, technical standards (`2.4 GHz`, `8000 DPI`), and HTML tags.
 - Logs all replacements and provides a side-by-side preview in the Product Preview dialog.
 

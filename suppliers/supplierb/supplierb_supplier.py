@@ -270,7 +270,7 @@ class SupplierBSupplier(BaseSupplier):
             if not candidate.short_description and specs:
                 rows_html = [f"<tr><th>{k}</th><td>{v}</td></tr>" for k, v in specs.items()]
                 candidate.short_description = (
-                    '<div class="pixatech-fiche-technique">\n'
+                    '<div class="shop-fiche-technique">\n'
                     '  <h3>Fiche Technique</h3>\n'
                     '  <table class="woocommerce-product-attributes shop_attributes">\n'
                     '    <tbody>\n' + "\n".join(rows_html) + '\n    </tbody>\n  </table>\n</div>'

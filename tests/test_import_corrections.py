@@ -143,7 +143,7 @@ def test_4_missing_fiche_technique_handling(monkeypatch):
 
 def test_5_correct_category_url_resolution(monkeypatch):
     """5. Category URL resolution resolves leaf slug and parent hierarchy."""
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
     all_cats = [
         {"id": 222, "name": "Image & Son", "slug": "image-son", "parent": 0},
         {"id": 223, "name": "Périphériques", "slug": "peripheriques", "parent": 222},
@@ -152,7 +152,7 @@ def test_5_correct_category_url_resolution(monkeypatch):
     ]
     monkeypatch.setattr(client, "get_categories", lambda per_page=100: all_cats)
 
-    url = "https://pixatech.ma/product-category/image-son/peripheriques/souris/"
+    url = "https://yourstore.example/product-category/image-son/peripheriques/souris/"
     resolved = client.resolve_category_by_url(url)
     assert resolved is not None
     assert resolved["id"] == 227
@@ -162,7 +162,7 @@ def test_5_correct_category_url_resolution(monkeypatch):
 
 def test_6_correct_woocommerce_category_id_assignment(monkeypatch):
     """6. Product creation sends verified category ID."""
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
     posted_json = {}
 
     def mock_post(url, json=None, **kwargs):
@@ -198,7 +198,7 @@ def test_6_correct_woocommerce_category_id_assignment(monkeypatch):
 
 def test_7_prevention_of_empty_category_assignment():
     """7. Product creation must reject empty categories array."""
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
     payload = {
         "name": "Test Mouse Without Category",
         "categories": []
@@ -242,14 +242,14 @@ def test_9_meta_description_generation():
     )
     meta = seo.generate_meta_description(cand)
     assert "MSI VERSA 300 Wireless" in meta
-    assert "Pixatech" in meta
+    assert "YourBrand" in meta
     assert "SupplierA" not in meta
     assert 120 <= len(meta) <= 160
 
 
 def test_10_supplier_name_cleaning_in_seo_fields():
-    """10. Supplier names in SEO fields are replaced with Pixatech."""
-    cleaner = DescriptionCleaner(target_company="Pixatech")
+    """10. Supplier names in SEO fields are replaced with YourBrand."""
+    cleaner = DescriptionCleaner(target_company="YourBrand")
     seo = SEOGenerator(cleaner=cleaner)
     cand = ScrapedCandidate(
         title="SupplierA Edition Mouse",
@@ -266,7 +266,7 @@ def test_10_supplier_name_cleaning_in_seo_fields():
 
 def test_11_preservation_of_brand_and_model_numbers():
     """11. Brand names and model numbers are not broken."""
-    cleaner = DescriptionCleaner(target_company="Pixatech")
+    cleaner = DescriptionCleaner(target_company="YourBrand")
     text = "Souris gamer MSI VERSA 300 Wireless avec capteur PixArt PAW3104DB et boutons Kailh 30M."
     cleaned, reps = cleaner.clean_description(text)
     assert "MSI VERSA 300 Wireless" in cleaned
@@ -276,10 +276,10 @@ def test_11_preservation_of_brand_and_model_numbers():
 
 def test_12_yoast_metadata_write_and_readback_verification(monkeypatch):
     """12. Yoast metadata write and read-back verification."""
-    client = WooCommerceClient("https://pixatech.ma", "ck_test", "cs_test")
+    client = WooCommerceClient("https://yourstore.example", "ck_test", "cs_test")
     meta_in_store = [
         {"key": "_yoast_wpseo_focuskw", "value": "MSI VERSA 300 Souris"},
-        {"key": "_yoast_wpseo_metadesc", "value": "Achetez la souris MSI VERSA 300 chez Pixatech au Maroc."}
+        {"key": "_yoast_wpseo_metadesc", "value": "Achetez la souris MSI VERSA 300 chez YourBrand au Maroc."}
     ]
 
     mock_resp = MagicMock()
@@ -351,7 +351,7 @@ def test_14_preserving_existing_price_and_images_during_correction(monkeypatch):
         "id": 11644,
         "name": "MSI VERSA 300 Wireless",
         "regular_price": "289.00",
-        "images": [{"src": "https://pixatech.ma/img1.webp"}],
+        "images": [{"src": "https://yourstore.example/img1.webp"}],
         "description": "<p>Existing full description</p>",
         "meta_data": [{"key": "_supplier_url", "value": "https://suppliera.example/product/msi-versa-300-wireless/"}]
     }

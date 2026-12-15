@@ -37,13 +37,13 @@ def main():
     # Set Windows AppUserModelID for taskbar icon grouping
     try:
         import ctypes
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Pixatech.PixelTechScanner.2.0")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("YourBrand.PixelTechScanner.2.0")
     except Exception:
         pass
 
     app = QApplication(sys.argv)
     app.setApplicationName("PixelTech Scanner")
-    app.setOrganizationName("Pixatech")
+    app.setOrganizationName("YourBrand")
     app.setWindowIcon(get_icon("dashboard", color="#38BDF8", size=32))
     app.setStyleSheet(MAIN_STYLESHEET)
 

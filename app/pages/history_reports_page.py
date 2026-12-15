@@ -119,9 +119,9 @@ class HistoryReportsPage(QWidget):
         dataset_name = self.dataset_combo.currentText()
         if dataset_name == "Tracked Products":
             products = db_manager.list_tracked_products(status="all")
-            headers = ["ID", "Woo_ID", "Woo_SKU", "Title", "Supplier", "Supplier_URL", "Supplier_SKU", "Supplier_Ref", "Supplier_Price", "Pixatech_Price", "Availability", "Last_Scan"]
+            headers = ["ID", "Woo_ID", "Woo_SKU", "Title", "Supplier", "Supplier_URL", "Supplier_SKU", "Supplier_Ref", "Supplier_Price", "Shop_Price", "Availability", "Last_Scan"]
             rows = [
-                [p.id, p.woo_product_id, p.woo_sku, p.title, p.supplier_name, p.supplier_product_url, p.supplier_sku, p.supplier_reference, p.last_supplier_price, p.last_pixatech_price, p.last_availability, p.last_scan_date]
+                [p.id, p.woo_product_id, p.woo_sku, p.title, p.supplier_name, p.supplier_product_url, p.supplier_sku, p.supplier_reference, p.last_supplier_price, p.last_shop_price, p.last_availability, p.last_scan_date]
                 for p in products
             ]
             slug = "tracked_products"

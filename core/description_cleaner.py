@@ -1,6 +1,6 @@
 """
 Description Cleaning Engine for PixelTech Scanner.
-Safely replaces supplier and competitor references (e.g. SupplierA, SupplierB) with Pixatech
+Safely replaces supplier and competitor references (e.g. SupplierA, SupplierB) with YourBrand
 while strictly preserving product names, brand names, model numbers, technical standards, and HTML.
 """
 
@@ -10,7 +10,7 @@ from core.logging_manager import logger
 
 # Suppliers to replace
 DEFAULT_SUPPLIERS = ["SupplierA", "Supplier A", "suppliera", "SupplierB", "Supplier B", "supplierb"]
-TARGET_COMPANY = "Pixatech"
+TARGET_COMPANY = "YourBrand"
 
 
 def strip_unwanted_css(html_content: str) -> str:
@@ -69,14 +69,14 @@ class DescriptionCleaner:
 
     def clean_description(self, raw_html: str) -> Tuple[str, List[Dict[str, Any]]]:
         """
-        Cleans the input description by replacing supplier identity references with Pixatech.
+        Cleans the input description by replacing supplier identity references with YourBrand.
         Also strips any unwanted CSS blocks or Qt document wrappers.
         
         Rules:
         - Word-boundary matching: \b(SupplierA|Supplier A|SupplierB|Supplier B)\b
         - Avoid replacing inside technical keywords or unrelated substrings.
         - Preserves HTML markup intact.
-        - Replaces supplier domains (e.g. suppliera.example -> Pixatech.ma).
+        - Replaces supplier domains (e.g. suppliera.example -> yourstore.example).
         - Strips unwanted CSS style blocks.
         - Returns (cleaned_html, list_of_replacements).
         """
@@ -87,14 +87,14 @@ class DescriptionCleaner:
         cleaned = strip_unwanted_css(raw_html)
         replacements_log = []
 
-        # First handle domain references: suppliera.example -> pixatech.ma
+        # First handle domain references: suppliera.example -> yourstore.example
         domain_patterns = [
-            (r"https?://(?:www\.)?suppliera\.example/?", "https://pixatech.ma/"),
-            (r"https?://(?:www\.)?supplierb\.example/?", "https://pixatech.ma/"),
-            (r"\bsuppliera\.example\b", "pixatech.ma"),
-            (r"\bsuppliera\.example\b", "pixatech.ma"),
-            (r"\bsupplierb\.example\b", "pixatech.ma"),
-            (r"\bsupplierb\.example\b", "pixatech.ma"),
+            (r"https?://(?:www\.)?suppliera\.example/?", "https://yourstore.example/"),
+            (r"https?://(?:www\.)?supplierb\.example/?", "https://yourstore.example/"),
+            (r"\bsuppliera\.example\b", "yourstore.example"),
+            (r"\bsuppliera\.example\b", "yourstore.example"),
+            (r"\bsupplierb\.example\b", "yourstore.example"),
+            (r"\bsupplierb\.example\b", "yourstore.example"),
         ]
 
         for pat, repl in domain_patterns:

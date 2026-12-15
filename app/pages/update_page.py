@@ -216,11 +216,11 @@ class UpdatePage(QWidget):
                 "woo_product_id": tp.woo_product_id,
                 "woo_sku": tp.woo_sku or "",
                 "supplier_name": tp.supplier_name,
-                "current_woo_price": tp.last_pixatech_price or 0.0,
-                "previous_pixatech_price": tp.last_pixatech_price or 0.0,
+                "current_woo_price": tp.last_shop_price or 0.0,
+                "previous_shop_price": tp.last_shop_price or 0.0,
                 "current_supplier_price": None,
                 "previous_supplier_price": tp.last_supplier_price,
-                "proposed_pixatech_price": None,
+                "proposed_shop_price": None,
                 "current_woo_stock": tp.last_availability or "unknown",
                 "supplier_stock": "unknown",
                 "required_woo_stock": None,
@@ -273,11 +273,11 @@ class UpdatePage(QWidget):
                 "woo_product_id": tp.woo_product_id,
                 "woo_sku": tp.woo_sku or "",
                 "supplier_name": tp.supplier_name,
-                "current_woo_price": tp.last_pixatech_price or 0.0,
-                "previous_pixatech_price": tp.last_pixatech_price or 0.0,
+                "current_woo_price": tp.last_shop_price or 0.0,
+                "previous_shop_price": tp.last_shop_price or 0.0,
                 "current_supplier_price": None,
                 "previous_supplier_price": tp.last_supplier_price,
-                "proposed_pixatech_price": None,
+                "proposed_shop_price": None,
                 "current_woo_stock": tp.last_availability or "unknown",
                 "supplier_stock": "unknown",
                 "required_woo_stock": None,
@@ -441,7 +441,7 @@ class UpdatePage(QWidget):
                 self.table.setItem(row, 6, csp_item)
 
                 # 7. Proposed Woo Price
-                prop_p = item.get("proposed_pixatech_price")
+                prop_p = item.get("proposed_shop_price")
                 prop_p_str = f"{prop_p:.2f} MAD" if (prop_p and prop_p > 0) else "-"
                 pp_item = QTableWidgetItem(prop_p_str)
                 pp_item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)

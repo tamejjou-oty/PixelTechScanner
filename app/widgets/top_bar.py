@@ -73,7 +73,7 @@ class TopBar(QFrame):
         layout.addStretch()
 
         # 3. Store Status Indicator Badge
-        self.store_badge = StatusBadge(text="pixatech.ma: Connected", state="connected")
+        self.store_badge = StatusBadge(text="yourstore.example: Connected", state="connected")
         layout.addWidget(self.store_badge)
 
         # 4. Refresh Button
@@ -91,6 +91,6 @@ class TopBar(QFrame):
 
     def set_store_status(self, connected: bool, message: str = ""):
         if connected:
-            self.store_badge.set_state("connected", message or "pixatech.ma: Connected")
+            self.store_badge.set_state("connected", message or "yourstore.example: Connected")
         else:
-            self.store_badge.set_state("disconnected", message or "pixatech.ma: Offline")
+            self.store_badge.set_state("disconnected", message or "yourstore.example: Offline")

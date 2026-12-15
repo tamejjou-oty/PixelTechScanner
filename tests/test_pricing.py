@@ -15,13 +15,13 @@ class MockDB:
     def list_pricing_rules(self):
         return self.rules
 
-    def find_matching_rule(self, supplier_name: str, supplier_category_url=None, pixatech_category_url=None):
+    def find_matching_rule(self, supplier_name: str, supplier_category_url=None, shop_category_url=None):
         active = [r for r in self.rules if r.is_active and r.supplier_name.lower() == supplier_name.lower()]
         # Exact match
-        if supplier_category_url and pixatech_category_url:
+        if supplier_category_url and shop_category_url:
             for r in active:
                 if r.supplier_category_url.rstrip("/") == supplier_category_url.rstrip("/") and \
-                   r.pixatech_category_url.rstrip("/") == pixatech_category_url.rstrip("/"):
+                   r.shop_category_url.rstrip("/") == shop_category_url.rstrip("/"):
                     return r
         if supplier_category_url:
             for r in active:
@@ -36,7 +36,7 @@ def test_fixed_margin_calculation():
         id=1,
         supplier_name="SupplierA",
         supplier_category_url="https://suppliera.example/product-category/peripheriques/souris/",
-        pixatech_category_url="https://pixatech.ma/product-category/image-son/peripheriques/souris/",
+        shop_category_url="https://yourstore.example/product-category/image-son/peripheriques/souris/",
         pricing_mode="fixed",
         margin_value=50.0,
         is_active=True
@@ -46,7 +46,7 @@ def test_fixed_margin_calculation():
         supplier_price=239.0,
         supplier_name="SupplierA",
         supplier_category_url="https://suppliera.example/product-category/peripheriques/souris/",
-        pixatech_category_url="https://pixatech.ma/product-category/image-son/peripheriques/souris/"
+        shop_category_url="https://yourstore.example/product-category/image-son/peripheriques/souris/"
     )
     assert price == 289.00
     assert "Fixed Margin (+50.00 MAD)" in desc
@@ -59,7 +59,7 @@ def test_percentage_margin_calculation():
         id=2,
         supplier_name="SupplierB",
         supplier_category_url="https://supplierb.example/13-souris",
-        pixatech_category_url="https://pixatech.ma/product-category/image-son/peripheriques/souris/",
+        shop_category_url="https://yourstore.example/product-category/image-son/peripheriques/souris/",
         pricing_mode="percentage",
         margin_value=20.0,
         is_active=True
@@ -69,7 +69,7 @@ def test_percentage_margin_calculation():
         supplier_price=200.0,
         supplier_name="SupplierB",
         supplier_category_url="https://supplierb.example/13-souris",
-        pixatech_category_url="https://pixatech.ma/product-category/image-son/peripheriques/souris/"
+        shop_category_url="https://yourstore.example/product-category/image-son/peripheriques/souris/"
     )
     assert price == 240.00
     assert "Percentage Margin (+20.0%)" in desc
@@ -81,7 +81,7 @@ def test_most_specific_category_rule_priority():
         id=10,
         supplier_name="SupplierA",
         supplier_category_url="https://suppliera.example/product-category/peripheriques/",
-        pixatech_category_url="https://pixatech.ma/product-category/peripheriques/",
+        shop_category_url="https://yourstore.example/product-category/peripheriques/",
         pricing_mode="fixed",
         margin_value=30.0,
         is_active=True
@@ -90,7 +90,7 @@ def test_most_specific_category_rule_priority():
         id=11,
         supplier_name="SupplierA",
         supplier_category_url="https://suppliera.example/product-category/peripheriques/souris/",
-        pixatech_category_url="https://pixatech.ma/product-category/image-son/peripheriques/souris/",
+        shop_category_url="https://yourstore.example/product-category/image-son/peripheriques/souris/",
         pricing_mode="fixed",
         margin_value=50.0,
         is_active=True
@@ -100,7 +100,7 @@ def test_most_specific_category_rule_priority():
         supplier_price=100.0,
         supplier_name="SupplierA",
         supplier_category_url="https://suppliera.example/product-category/peripheriques/souris/",
-        pixatech_category_url="https://pixatech.ma/product-category/image-son/peripheriques/souris/"
+        shop_category_url="https://yourstore.example/product-category/image-son/peripheriques/souris/"
     )
     assert price == 150.00
     assert matched_rule.id == 11
@@ -119,9 +119,9 @@ def test_missing_pricing_rule_handling():
     engine.apply_pricing_to_candidate(
         candidate=cand,
         supplier_category_url="https://suppliera.example/product-category/claviers/",
-        pixatech_category_url="https://pixatech.ma/product-category/claviers/"
+        shop_category_url="https://yourstore.example/product-category/claviers/"
     )
-    assert cand.proposed_pixatech_price is None
+    assert cand.proposed_shop_price is None
     assert cand.review_status == "needs_review"
     assert any("Missing applicable category pricing rule" in r for r in cand.review_reasons)
 
@@ -144,11 +144,11 @@ def test_rounding_behavior():
         id=3,
         supplier_name="SupplierA",
         supplier_category_url="https://suppliera.example/cat/",
-        pixatech_category_url="https://pixatech.ma/cat/",
+        shop_category_url="https://yourstore.example/cat/",
         pricing_mode="percentage",
         margin_value=17.333,
         is_active=True
     )
     engine = PricingEngine(database_manager=MockDB([rule]))
-    price, _, _ = engine.calculate_price(199.99, "SupplierA", "https://suppliera.example/cat/", "https://pixatech.ma/cat/")
+    price, _, _ = engine.calculate_price(199.99, "SupplierA", "https://suppliera.example/cat/", "https://yourstore.example/cat/")
     assert price == round(199.99 * 1.17333, 2)

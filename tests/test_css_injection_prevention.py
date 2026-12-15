@@ -40,7 +40,7 @@ li.checked::marker { content: "\\2612"; }
 </div>
 </body></html>"""
 
-CLEAN_FICHE_TECHNIQUE_SAMPLE = """<div class="pixatech-fiche-technique">
+CLEAN_FICHE_TECHNIQUE_SAMPLE = """<div class="shop-fiche-technique">
   <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 8px;">Fiche Technique</h3>
   <table class="woocommerce-product-attributes shop_attributes" style="width: 100%; border-collapse: collapse;">
     <tbody>
@@ -67,7 +67,7 @@ CLEAN_FICHE_TECHNIQUE_SAMPLE = """<div class="pixatech-fiche-technique">
 
 def test_1_unwanted_css_absent_from_product_description():
     """1. The unwanted CSS block is absent from generated Product Description."""
-    cleaner = DescriptionCleaner(target_company="Pixatech")
+    cleaner = DescriptionCleaner(target_company="YourBrand")
     cleaned_html, _ = cleaner.clean_description(QT_GENERATED_DOCUMENT_SAMPLE)
 
     assert "<style" not in cleaned_html
@@ -121,7 +121,7 @@ def test_4_product_description_remains_complete():
     rich_html = """<div class="product-details">
   <h2>Performance Exceptionnelle</h2>
   <p>Conçue pour les joueurs exigeants, cette souris offre une réactivité sans faille.</p>
-  <img src="https://pixatech.ma/images/redragon-cobra.jpg" alt="Redragon Cobra" />
+  <img src="https://yourstore.example/images/redragon-cobra.jpg" alt="Redragon Cobra" />
   <ul>
     <li>Capteur <strong>PixArt 3327</strong> jusqu'à 12400 DPI</li>
     <li>Patins en téflon pour une glisse fluide</li>
@@ -135,7 +135,7 @@ def test_4_product_description_remains_complete():
     assert soup.find("h2").text == "Performance Exceptionnelle"
     assert "PixArt 3327" in soup.find("strong").text
     assert len(soup.find_all("li")) == 2
-    assert soup.find("img")["src"] == "https://pixatech.ma/images/redragon-cobra.jpg"
+    assert soup.find("img")["src"] == "https://yourstore.example/images/redragon-cobra.jpg"
 
 
 def test_5_fiche_technique_remains_complete():
@@ -164,13 +164,13 @@ def test_6_pipeline_category_pricing_stock_images_seo_unaffected():
         supplier_name="SupplierA",
         supplier_product_url="https://suppliera.example/product/redragon-m711/",
         supplier_price=200.0,
-        proposed_pixatech_price=250.0,
+        proposed_shop_price=250.0,
         pricing_rule_applied="Souris Fixed 50 MAD",
         availability="in_stock",
         destination_category_id=227,
         destination_category_name="Souris",
-        main_image="https://pixatech.ma/img/m711.jpg",
-        gallery_images=["https://pixatech.ma/img/m711_side.jpg"],
+        main_image="https://yourstore.example/img/m711.jpg",
+        gallery_images=["https://yourstore.example/img/m711_side.jpg"],
         supplier_sku="RD-M711-COBRA",
         description=QT_GENERATED_DOCUMENT_SAMPLE,
         short_description=CLEAN_FICHE_TECHNIQUE_SAMPLE
@@ -183,9 +183,9 @@ def test_6_pipeline_category_pricing_stock_images_seo_unaffected():
     # Verify no style in candidate fields
     assert "<style" not in cand.cleaned_description
     assert "<style" not in cand.cleaned_short_description
-    assert cand.proposed_pixatech_price == 250.0
+    assert cand.proposed_shop_price == 250.0
     assert cand.destination_category_id == 227
-    assert cand.main_image == "https://pixatech.ma/img/m711.jpg"
+    assert cand.main_image == "https://yourstore.example/img/m711.jpg"
 
 
 def test_7_preview_dialog_does_not_inject_css_on_approval():

@@ -50,7 +50,7 @@ class MainWindow(QMainWindow):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("PixelTech Scanner — Personal Edition (Pixatech Store Manager)")
+        self.setWindowTitle("PixelTech Scanner — Personal Edition (YourBrand Store Manager)")
         self.resize(1380, 860)
         self.setMinimumSize(1080, 700)
 
@@ -112,7 +112,7 @@ class MainWindow(QMainWindow):
 
         ver_lbl = QLabel("v2.0 Personal")
         ver_lbl.setStyleSheet(f"color: {COLOR_CYAN}; font-size: 11px; font-weight: 700;")
-        sub_lbl = QLabel("Pixatech Integration")
+        sub_lbl = QLabel("YourBrand Integration")
         sub_lbl.setStyleSheet(f"color: {COLOR_TEXT_MUTED}; font-size: 10px;")
         fw_box.addWidget(ver_lbl)
         fw_box.addWidget(sub_lbl)

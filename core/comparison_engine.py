@@ -1,6 +1,6 @@
 """
 Comparison Engine for PixelTech Scanner.
-Compares supplier products with existing Pixatech store products and assigns review states.
+Compares supplier products with existing YourBrand store products and assigns review states.
 """
 
 from typing import List, Dict, Any, Optional, Tuple
@@ -12,7 +12,7 @@ from core.logging_manager import logger
 
 
 class ComparisonEngine:
-    """Orchestrates comparison between scraped supplier candidates and Pixatech products."""
+    """Orchestrates comparison between scraped supplier candidates and YourBrand products."""
 
     def __init__(self, duplicate_detector=None, pricing_engine_inst=None, description_cleaner_inst=None):
         self.dup_detector = duplicate_detector or duplicate_detector_global
@@ -23,9 +23,9 @@ class ComparisonEngine:
         self,
         candidates: List[ScrapedCandidate],
         supplier_category_url: str,
-        pixatech_category_url: str,
-        pixatech_category_id: Optional[int] = None,
-        existing_pixatech_products: Optional[List[Dict[str, Any]]] = None
+        shop_category_url: str,
+        shop_category_id: Optional[int] = None,
+        existing_shop_products: Optional[List[Dict[str, Any]]] = None
     ) -> List[ScrapedCandidate]:
         """
         Enriches and compares candidate products:
@@ -34,20 +34,20 @@ class ComparisonEngine:
         3. Cleans supplier descriptions.
         4. Categorizes match status and review requirements.
         """
-        logger.info(f"[ComparisonEngine] Comparing {len(candidates)} candidates against Pixatech store...")
+        logger.info(f"[ComparisonEngine] Comparing {len(candidates)} candidates against YourBrand store...")
 
         for cand in candidates:
-            cand.destination_category_url = pixatech_category_url
-            cand.destination_category_id = pixatech_category_id
+            cand.destination_category_url = shop_category_url
+            cand.destination_category_id = shop_category_id
 
             # 1. Duplicate check
             is_dup, match_type, explanation, matched_record = self.dup_detector.check_duplicate(
                 candidate=cand,
-                existing_woo_products=existing_pixatech_products
+                existing_woo_products=existing_shop_products
             )
 
             if is_dup:
-                cand.pixatech_match_status = "already_exists" if match_type in ["exact_url", "exact_sku"] else "possible_duplicate"
+                cand.shop_match_status = "already_exists" if match_type in ["exact_url", "exact_sku"] else "possible_duplicate"
                 cand.review_status = "needs_review"
                 cand.review_reasons.append(f"Duplicate warning ({match_type}): {explanation}")
                 if matched_record and "id" in matched_record:
@@ -55,13 +55,13 @@ class ComparisonEngine:
                 # Do not auto-select duplicates for import
                 cand.selected = False
             else:
-                cand.pixatech_match_status = "new"
+                cand.shop_match_status = "new"
 
             # 2. Apply Pricing Rule
             self.pricing.apply_pricing_to_candidate(
                 candidate=cand,
                 supplier_category_url=supplier_category_url,
-                pixatech_category_url=pixatech_category_url
+                shop_category_url=shop_category_url
             )
 
             # 3. Clean description if present
@@ -69,7 +69,7 @@ class ComparisonEngine:
                 cleaned_html, replacements = self.cleaner.clean_description(cand.description)
                 cand.cleaned_description = cleaned_html
                 if replacements:
-                    cand.review_reasons.append(f"Description cleaned: {len(replacements)} supplier references replaced with Pixatech.")
+                    cand.review_reasons.append(f"Description cleaned: {len(replacements)} supplier references replaced with YourBrand.")
 
             # 4. Review status evaluation
             if cand.availability != "in_stock":
@@ -83,7 +83,7 @@ class ComparisonEngine:
                 cand.review_status = "needs_review"
                 cand.review_reasons.append("Missing valid supplier price.")
 
-            if not cand.proposed_pixatech_price:
+            if not cand.proposed_shop_price:
                 cand.selected = False
                 cand.review_status = "needs_review"
 

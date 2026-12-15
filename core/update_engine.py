@@ -70,7 +70,7 @@ class UpdateEngine:
         supplier_name: Optional[str] = None
     ) -> List[str]:
         """
-        Resolves a category filter input (supplier category URL, Pixatech category URL,
+        Resolves a category filter input (supplier category URL, YourBrand category URL,
         subpath, or slug) to a list of matching category URLs.
         Uses existing pricing_rules mappings and tracked_products metadata.
         Returns a list of matching URLs, or an empty list if unmatched.
@@ -82,14 +82,14 @@ class UpdateEngine:
         slug = clean_input.split("/")[-1] if clean_input else ""
         matched_urls = set()
 
-        # 1. Check pricing rules mappings (e.g. SupplierA supplier URL -> Pixatech URL)
+        # 1. Check pricing rules mappings (e.g. SupplierA supplier URL -> YourBrand URL)
         try:
             rules = self.db.list_pricing_rules()
             for r in rules:
                 if supplier_name and r.supplier_name and r.supplier_name.lower() != supplier_name.lower():
                     continue
                 s_url = (r.supplier_category_url or "").strip().lower().rstrip("/")
-                p_url = (r.pixatech_category_url or "").strip().lower().rstrip("/")
+                p_url = (r.shop_category_url or "").strip().lower().rstrip("/")
 
                 is_match = False
                 if clean_input in (s_url, p_url):
@@ -104,10 +104,10 @@ class UpdateEngine:
                         matched_urls.add(r.supplier_category_url)
                         matched_urls.add(r.supplier_category_url.rstrip("/") + "/")
                         matched_urls.add(r.supplier_category_url.rstrip("/"))
-                    if r.pixatech_category_url:
-                        matched_urls.add(r.pixatech_category_url)
-                        matched_urls.add(r.pixatech_category_url.rstrip("/") + "/")
-                        matched_urls.add(r.pixatech_category_url.rstrip("/"))
+                    if r.shop_category_url:
+                        matched_urls.add(r.shop_category_url)
+                        matched_urls.add(r.shop_category_url.rstrip("/") + "/")
+                        matched_urls.add(r.shop_category_url.rstrip("/"))
         except Exception as e:
             logger.warning(f"[UpdateEngine] Error checking pricing rules for category resolution: {e}")
 
@@ -115,10 +115,10 @@ class UpdateEngine:
         try:
             with self.db.get_connection() as conn:
                 cursor = conn.cursor()
-                cursor.execute("SELECT DISTINCT supplier_category_url, pixatech_category_url FROM tracked_products")
+                cursor.execute("SELECT DISTINCT supplier_category_url, shop_category_url FROM tracked_products")
                 for row in cursor.fetchall():
                     s_cat = row["supplier_category_url"] or ""
-                    p_cat = row["pixatech_category_url"] or ""
+                    p_cat = row["shop_category_url"] or ""
                     s_norm = s_cat.strip().lower().rstrip("/")
                     p_norm = p_cat.strip().lower().rstrip("/")
 
@@ -241,7 +241,7 @@ class UpdateEngine:
                 current_woo_stock = woo_data.get("stock_status", "unknown")
                 woo_sku = woo_data.get("sku") or tp.woo_sku or ""
             else:
-                current_woo_price = tp.last_pixatech_price or 0.0
+                current_woo_price = tp.last_shop_price or 0.0
                 current_woo_stock = map_supplier_to_woo_stock(tp.last_availability)
                 woo_sku = tp.woo_sku or ""
 
@@ -255,10 +255,10 @@ class UpdateEngine:
                     "woo_sku": woo_sku,
                     "supplier_name": tp.supplier_name,
                     "current_woo_price": current_woo_price,
-                    "previous_pixatech_price": tp.last_pixatech_price or current_woo_price,
+                    "previous_shop_price": tp.last_shop_price or current_woo_price,
                     "current_supplier_price": None,
                     "previous_supplier_price": tp.last_supplier_price,
-                    "proposed_pixatech_price": None,
+                    "proposed_shop_price": None,
                     "current_woo_stock": current_woo_stock,
                     "supplier_stock": "unknown",
                     "required_woo_stock": None,
@@ -302,7 +302,7 @@ class UpdateEngine:
                     supplier_price=curr_sup_price,
                     supplier_name=tp.supplier_name,
                     supplier_category_url=tp.supplier_category_url,
-                    pixatech_category_url=tp.pixatech_category_url
+                    shop_category_url=tp.shop_category_url
                 )
 
                 # 1. Price diff calculations (supplier price diff and woo price diff)
@@ -344,10 +344,10 @@ class UpdateEngine:
                 "woo_sku": woo_sku,
                 "supplier_name": tp.supplier_name,
                 "current_woo_price": current_woo_price,
-                "previous_pixatech_price": tp.last_pixatech_price or current_woo_price,
+                "previous_shop_price": tp.last_shop_price or current_woo_price,
                 "current_supplier_price": curr_sup_price,
                 "previous_supplier_price": tp.last_supplier_price,
-                "proposed_pixatech_price": proposed_price,
+                "proposed_shop_price": proposed_price,
                 "current_woo_stock": current_woo_stock,
                 "supplier_stock": curr_avail,
                 "required_woo_stock": required_woo_stock,
@@ -434,10 +434,10 @@ class UpdateEngine:
             # Determine price to update:
             # Send proposed price if price change is required or proposed price exists
             price_to_send = None
-            if item.get("price_change_required") and item.get("proposed_pixatech_price"):
-                price_to_send = item["proposed_pixatech_price"]
-            elif item.get("proposed_pixatech_price") and item.get("proposed_pixatech_price") > 0:
-                price_to_send = item["proposed_pixatech_price"]
+            if item.get("price_change_required") and item.get("proposed_shop_price"):
+                price_to_send = item["proposed_shop_price"]
+            elif item.get("proposed_shop_price") and item.get("proposed_shop_price") > 0:
+                price_to_send = item["proposed_shop_price"]
 
             # Required WooCommerce stock status (strictly mapped: instock or outofstock)
             stock_to_send = item.get("required_woo_stock") or map_supplier_to_woo_stock(item.get("supplier_stock"))
@@ -486,7 +486,7 @@ class UpdateEngine:
                 if item.get("current_supplier_price") is not None:
                     tp.last_supplier_price = item["current_supplier_price"]
                 if price_to_send is not None:
-                    tp.last_pixatech_price = price_to_send
+                    tp.last_shop_price = price_to_send
                 if item.get("supplier_stock"):
                     tp.last_availability = item["supplier_stock"]
                 tp.last_scan_date = now_iso
@@ -496,8 +496,8 @@ class UpdateEngine:
                 self.db.add_price_stock_history(PriceStockHistory(
                     tracked_product_id=tp.id,
                     supplier_price=item.get("current_supplier_price"),
-                    pixatech_price=price_to_send or item.get("current_woo_price"),
-                    proposed_pixatech_price=item.get("proposed_pixatech_price"),
+                    shop_price=price_to_send or item.get("current_woo_price"),
+                    proposed_shop_price=item.get("proposed_shop_price"),
                     availability=item.get("supplier_stock"),
                     verification_timestamp=now_iso,
                     supplier_page_status=item.get("http_status", 200),
